@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>AxonL1 Documentation - Agent-Native Layer 1</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#c7ff2e",
+                        "primary-hover": "#d4ff5e",
+                        "background-dark": "#0a0c05",
+                        "surface-dark": "#161a0d",
+                        "surface-dark-lighter": "#212912",
+                        "border-dark": "#2d3617",
+                        "text-secondary": "#a1a1aa",
+                        "text-muted": "#bdce8d",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .sidebar {
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-hidden {
+            transform: translateX(-100%);
+        }
+
+        @media (min-width: 1024px) {
+            .sidebar-hidden {
+                transform: translateX(0);
+            }
+        }
+
+        .prose h2 {
+            scroll-margin-top: 6rem;
+        }
+
+        .prose h3 {
+            scroll-margin-top: 6rem;
+        }
+
+        pre {
+            overflow-x: auto;
+        }
+
+        code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+    </style>
+</head>
+
+<body class="bg-background-dark text-white min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="sticky top-0 z-50 w-full border-b border-border-dark bg-background-dark/95 backdrop-blur-md">
+        <div class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex h-16 items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <button id="sidebar-toggle" class="lg:hidden p-2 rounded-lg hover:bg-surface-dark-lighter">
+                        <img src="assets/images/icons/menu.png" alt="Menu" class="size-6 object-contain" />
+                    </button>
+                    <a href="index.html" class="flex items-center gap-3">
+                        <img src="assets/images/logo-sm.png" alt="AxonL1" class="size-8 object-contain" />
+                        <h2 class="text-white text-xl font-bold tracking-tight">AxonL1</h2>
+                    </a>
+                </div>
+                <nav class="hidden md:flex items-center gap-8">
+                    <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                        href="index.html">Home</a>
+                    <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                        href="explorer.html">Explorer</a>
+                    <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                        href="dashboard.html">Dashboard</a>
+                    <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                        href="agents.html">Agents</a>
+                    <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                        href="staking.html">Staking</a>
+                    <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                        href="dex.html">Swap</a>
+                    <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                        href="faucet.html">Faucet</a>
+                    <a class="text-primary text-sm font-medium transition-colors" href="docs.html">Docs</a>
+                </nav>
+                <button
+                    class="hidden md:flex bg-primary hover:bg-primary-hover text-background-dark text-sm font-bold px-5 py-2.5 rounded-lg transition-colors items-center gap-2">
+                    <img src="assets/images/icons/wallet.png" alt="Wallet" class="w-5 h-5 object-contain" />
+                    Connect Wallet
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content with Sidebar -->
+    <div class="flex-1 flex max-w-[1920px] mx-auto w-full">
+        <!-- Sidebar -->
+        <aside id="sidebar"
+            class="sidebar fixed lg:sticky top-16 left-0 h-[calc(100vh-4rem)] w-64 bg-surface-dark border-r border-border-dark overflow-y-auto z-40 lg:translate-x-0">
+            <nav class="p-4 space-y-1">
+                <a href="#home"
+                    class="block px-3 py-2 rounded-lg text-sm font-medium text-white bg-surface-dark-lighter">Getting
+                    Started</a>
+                <a href="#network"
+                    class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-surface-dark-lighter transition-colors">Network
+                    Overview</a>
+                <a href="#connect"
+                    class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-surface-dark-lighter transition-colors">Connect
+                    to Testnet</a>
+                <a href="#faucet-guide"
+                    class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-surface-dark-lighter transition-colors">Get
+                    Testnet AXL</a>
+                <a href="#wallet"
+                    class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-surface-dark-lighter transition-colors">Wallet
+                    & Address</a>
+                <a href="#ans"
+                    class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-surface-dark-lighter transition-colors">Axon
+                    Name Service</a>
+                <a href="#explorer-guide"
+                    class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-surface-dark-lighter transition-colors">Explorer
+                    Guide</a>
+                <a href="#build"
+                    class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-surface-dark-lighter transition-colors">Build
+                    on AxonL1</a>
+                <a href="#transactions"
+                    class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-surface-dark-lighter transition-colors">Transactions
+                    & Fees</a>
+
+                <div class="pt-4 mt-4 border-t border-border-dark">
+                    <div class="px-3 py-2 text-xs font-bold uppercase tracking-wider text-text-muted">Core Modules</div>
+                    <a href="#modules"
+                        class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-surface-dark-lighter transition-colors">Overview</a>
+                    <a href="#scheduler"
+                        class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-surface-dark-lighter transition-colors">Scheduler</a>
+                    <a href="#agent-registry"
+                        class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-surface-dark-lighter transition-colors">Agent
+                        Registry</a>
+                    <a href="#permissions"
+                        class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-surface-dark-lighter transition-colors">Permissions</a>
+                    <a href="#governance"
+                        class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-surface-dark-lighter transition-colors">Governance</a>
+                </div>
+
+                <div class="pt-4 mt-4 border-t border-border-dark">
+                    <div class="px-3 py-2 text-xs font-bold uppercase tracking-wider text-text-muted">Advanced</div>
+                    <a href="#node"
+                        class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-surface-dark-lighter transition-colors">Run
+                        a Node</a>
+                    <a href="#validator"
+                        class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-surface-dark-lighter transition-colors">Validator
+                        Guide</a>
+                    <a href="#rpc"
+                        class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-surface-dark-lighter transition-colors">RPC
+                        & APIs</a>
+                </div>
+
+                <div class="pt-4 mt-4 border-t border-border-dark">
+                    <a href="#security"
+                        class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-surface-dark-lighter transition-colors">Security</a>
+                    <a href="#faq"
+                        class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-surface-dark-lighter transition-colors">FAQ</a>
+                    <a href="#changelog"
+                        class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-surface-dark-lighter transition-colors">Changelog</a>
+                    <a href="#support"
+                        class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-surface-dark-lighter transition-colors">Support</a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Documentation Content -->
+        <main class="flex-1 px-4 sm:px-6 lg:px-8 py-8 lg:ml-64 max-w-4xl">
+            <!-- A. Docs Home -->
+            <section id="home" class="mb-16">
+                <div
+                    class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 mb-6">
+                    <span class="size-2 rounded-full bg-primary animate-pulse"></span>
+                    <span class="text-primary text-xs font-bold uppercase tracking-wider">Documentation</span>
+                </div>
+
+                <h1 class="text-5xl font-black tracking-tight text-white mb-6">
+                    AxonL1 Documentation
+                </h1>
+
+                <p class="text-xl text-gray-400 mb-12 leading-relaxed">
+                    AxonL1 is an agent-native Layer 1 blockchain built for deterministic automation. It treats AI agents
+                    as first-class onchain actors, enabling recurring tasks, workflows, and permissioned execution to
+                    run reliably without offchain cron jobs or fragile relayers.
+                </p>
+
+                <!-- Who is this for -->
+                <div class="mb-12">
+                    <h2 class="text-2xl font-bold text-white mb-4">Who is AxonL1 for?</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-surface-dark border border-border-dark rounded-xl p-6">
+                            <span class="material-symbols-outlined text-primary text-3xl mb-3 block">smart_toy</span>
+                            <h3 class="font-bold text-white mb-2">Agent Builders</h3>
+                            <p class="text-sm text-gray-400">Build autonomous agents with predictable execution and
+                                audit-ready automation</p>
+                        </div>
+                        <div class="bg-surface-dark border border-border-dark rounded-xl p-6">
+                            <span class="material-symbols-outlined text-primary text-3xl mb-3 block">settings</span>
+                            <h3 class="font-bold text-white mb-2">Protocol Automation</h3>
+                            <p class="text-sm text-gray-400">Automate DeFi operations with stable costs and
+                                deterministic scheduling</p>
+                        </div>
+                        <div class="bg-surface-dark border border-border-dark rounded-xl p-6">
+                            <span class="material-symbols-outlined text-primary text-3xl mb-3 block">groups</span>
+                            <h3 class="font-bold text-white mb-2">DAO Operators</h3>
+                            <p class="text-sm text-gray-400">Execute governance actions and treasury operations with
+                                granular permissions</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="mb-12">
+                    <h2 class="text-2xl font-bold text-white mb-6">Quick Network Info</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <button
+                            class="group flex items-center gap-3 bg-surface-dark border border-border-dark hover:border-primary/50 rounded-lg px-4 py-3 transition-all text-left">
+                            <span class="material-symbols-outlined text-gray-400 group-hover:text-primary">link</span>
+                            <div class="flex-1">
+                                <div class="text-[10px] text-gray-500 font-bold uppercase">RPC Endpoint</div>
+                                <div class="text-sm text-white font-mono">https://rpc.axonl1-testnet.network</div>
+                            </div>
+                            <img src="assets/images/icons/copy.png" alt="Copy"
+                                class="w-4 h-4 object-contain opacity-50 group-hover:opacity-100" />
+                        </button>
+
+                        <button
+                            class="group flex items-center gap-3 bg-surface-dark border border-border-dark hover:border-primary/50 rounded-lg px-4 py-3 transition-all text-left">
+                            <span class="material-symbols-outlined text-gray-400 group-hover:text-primary">tag</span>
+                            <div class="flex-1">
+                                <div class="text-[10px] text-gray-500 font-bold uppercase">Chain ID</div>
+                                <div class="text-sm text-white font-mono">axonl1-testnet-1</div>
+                            </div>
+                            <span
+                                class="material-symbols-outlined text-gray-600 group-hover:text-white text-[14px]">content_copy</span>
+                        </button>
+
+                        <button
+                            class="group flex items-center gap-3 bg-surface-dark border border-border-dark hover:border-primary/50 rounded-lg px-4 py-3 transition-all text-left">
+                            <span
+                                class="material-symbols-outlined text-gray-400 group-hover:text-primary">currency_bitcoin</span>
+                            <div class="flex-1">
+                                <div class="text-[10px] text-gray-500 font-bold uppercase">Denom</div>
+                                <div class="text-sm text-white font-mono">AXL / uaxl</div>
+                            </div>
+                            <span
+                                class="material-symbols-outlined text-gray-600 group-hover:text-white text-[14px]">content_copy</span>
+                        </button>
+
+                        <button
+                            class="group flex items-center gap-3 bg-surface-dark border border-border-dark hover:border-primary/50 rounded-lg px-4 py-3 transition-all text-left">
+                            <span
+                                class="material-symbols-outlined text-gray-400 group-hover:text-primary">fingerprint</span>
+                            <div class="flex-1">
+                                <div class="text-[10px] text-gray-500 font-bold uppercase">Address Format</div>
+                                <div class="text-sm text-white font-mono">axl1...</div>
+                            </div>
+                            <span
+                                class="material-symbols-outlined text-gray-600 group-hover:text-white text-[14px]">content_copy</span>
+                        </button>
+                    </div>
+
+                    <div class="mt-6 flex flex-wrap gap-4">
+                        <a href="faucet.html"
+                            class="inline-flex items-center gap-2 px-6 py-3 bg-primary hover:bg-primary-hover text-background-dark font-bold rounded-lg transition-colors">
+                            <img src="assets/images/icons/water_drop.png" alt="Faucet" class="w-5 h-5 object-contain" />
+                            Get Testnet Tokens
+                        </a>
+                        <a href="explorer.html"
+                            class="inline-flex items-center gap-2 px-6 py-3 bg-surface-dark border border-border-dark hover:border-primary text-white hover:text-primary font-bold rounded-lg transition-colors">
+                            <img src="assets/images/icons/search.png" alt="Search" class="w-5 h-5 object-contain" />
+                            Open Explorer
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Getting Started Path -->
+                <div class="bg-surface-dark border border-border-dark rounded-xl p-8">
+                    <h2 class="text-2xl font-bold text-white mb-6">Get Started in 3 Steps</h2>
+                    <div class="space-y-6">
+                        <div class="flex gap-4">
+                            <div
+                                class="flex-shrink-0 size-10 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold">
+                                1</div>
+                            <div>
+                                <h3 class="font-bold text-white mb-2">Connect to Testnet</h3>
+                                <p class="text-sm text-gray-400 mb-2">Add AxonL1 testnet to your wallet and verify
+                                    connectivity</p>
+                                <a href="#connect" class="text-sm text-primary hover:underline">View guide →</a>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div
+                                class="flex-shrink-0 size-10 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold">
+                                2</div>
+                            <div>
+                                <h3 class="font-bold text-white mb-2">Get Testnet AXL</h3>
+                                <p class="text-sm text-gray-400 mb-2">Claim testnet tokens from the faucet to start
+                                    building</p>
+                                <a href="#faucet-guide" class="text-sm text-primary hover:underline">View guide →</a>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div
+                                class="flex-shrink-0 size-10 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold">
+                                3</div>
+                            <div>
+                                <h3 class="font-bold text-white mb-2">Register .axl Name</h3>
+                                <p class="text-sm text-gray-400 mb-2">Get a human-readable identity with Axon Name
+                                    Service</p>
+                                <a href="#ans" class="text-sm text-primary hover:underline">View guide →</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- B. Network Overview -->
+            <section id="network" class="mb-16">
+                <h2 class="text-3xl font-bold text-white mb-6">Network Overview</h2>
+
+                <div class="prose prose-invert max-w-none">
+                    <h3 class="text-xl font-bold text-white mb-4">Network Parameters</h3>
+                    <div class="bg-surface-dark border border-border-dark rounded-xl p-6 mb-6">
+                        <table class="w-full text-left">
+                            <tbody class="divide-y divide-border-dark">
+                                <tr>
+                                    <td class="py-3 text-gray-400">Chain ID</td>
+                                    <td class="py-3 text-white font-mono">axonl1-testnet-1</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 text-gray-400">Native Token</td>
+                                    <td class="py-3 text-white">AXL</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 text-gray-400">Base Denomination</td>
+                                    <td class="py-3 text-white font-mono">uaxl (1 AXL = 1,000,000 uaxl)</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 text-gray-400">Address Format</td>
+                                    <td class="py-3 text-white font-mono">axl1... (Bech32)</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 text-gray-400">Key Type</td>
+                                    <td class="py-3 text-white font-mono">secp256k1</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 text-gray-400">Target Block Time</td>
+                                    <td class="py-3 text-white">~2 seconds</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3 class="text-xl font-bold text-white mb-4">Endpoints</h3>
+                    <div class="bg-surface-dark border border-border-dark rounded-xl p-6 mb-6">
+                        <div class="space-y-3">
+                            <div>
+                                <div class="text-sm text-gray-400 mb-1">RPC Endpoint</div>
+                                <code class="text-primary">https://rpc.axonl1-testnet.network</code>
+                            </div>
+                            <div>
+                                <div class="text-sm text-gray-400 mb-1">WebSocket</div>
+                                <code class="text-primary">wss://rpc.axonl1-testnet.network/websocket</code>
+                            </div>
+                            <div>
+                                <div class="text-sm text-gray-400 mb-1">Explorer</div>
+                                <a href="explorer.html"
+                                    class="text-primary hover:underline">https://explorer.axonl1-testnet.network</a>
+                            </div>
+                            <div>
+                                <div class="text-sm text-gray-400 mb-1">Faucet</div>
+                                <a href="faucet.html"
+                                    class="text-primary hover:underline">https://faucet.axonl1-testnet.network</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- C. Connect to Testnet -->
+            <section id="connect" class="mb-16">
+                <h2 class="text-3xl font-bold text-white mb-6">Connect to Testnet</h2>
+
+                <div class="prose prose-invert max-w-none">
+                    <p class="text-gray-300 mb-4">Add AxonL1 testnet to your Keplr wallet:</p>
+
+                    <div class="bg-black/50 rounded-xl p-4 mb-6">
+                        <pre class="text-sm overflow-x-auto"><code class="text-primary">const chainConfig = {
+  chainId: "axonl1-testnet-1",
+  chainName: "AxonL1 Testnet",
+  rpc: "https://rpc.axonl1-testnet.network",
+  bech32Config: {
+    bech32PrefixAccAddr: "axl",
+  },
+  currencies: [{
+    coinDenom: "AXL",
+    coinMinimalDenom: "uaxl",
+    coinDecimals: 6,
+  }],
+};
+
+await window.keplr.experimentalSuggestChain(chainConfig);</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- D. Faucet Guide -->
+            <section id="faucet-guide" class="mb-16">
+                <h2 class="text-3xl font-bold text-white mb-6">Get Testnet AXL</h2>
+
+                <div class="prose prose-invert max-w-none">
+                    <h3 class="text-xl font-bold text-white mb-4">Faucet Rules</h3>
+                    <div class="bg-surface-dark border border-border-dark rounded-xl p-6 mb-6">
+                        <table class="w-full text-left">
+                            <tbody class="divide-y divide-border-dark">
+                                <tr>
+                                    <td class="py-3 text-gray-400">Amount per Claim</td>
+                                    <td class="py-3 text-white font-bold">10 AXL</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 text-gray-400">Cooldown Period</td>
+                                    <td class="py-3 text-white">12 hours per address/IP</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 text-gray-400">Maximum Claims</td>
+                                    <td class="py-3 text-white">2 per day per address</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <a href="faucet.html"
+                        class="inline-flex items-center gap-2 px-6 py-3 bg-primary hover:bg-primary-hover text-background-dark font-bold rounded-lg transition-colors">
+                        <img src="assets/images/icons/water_drop.png" alt="Faucet" class="w-5 h-5 object-contain" />
+                        Visit Faucet
+                    </a>
+                </div>
+            </section>
+
+            <!-- E. Wallet & Address -->
+            <section id="wallet" class="mb-16">
+                <h2 class="text-3xl font-bold text-white mb-6">Wallet & Address</h2>
+
+                <div class="prose prose-invert max-w-none">
+                    <h3 class="text-xl font-bold text-white mb-4">Address Format</h3>
+                    <div class="bg-surface-dark border border-border-dark rounded-xl p-6">
+                        <ul class="space-y-2 text-gray-300">
+                            <li><strong class="text-white">Format:</strong> <code class="text-primary">axl1...</code>
+                            </li>
+                            <li><strong class="text-white">Encoding:</strong> Bech32</li>
+                            <li><strong class="text-white">Key Type:</strong> secp256k1</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- F. Axon Name Service -->
+            <section id="ans" class="mb-16">
+                <h2 class="text-3xl font-bold text-white mb-6">Axon Name Service (ANS)</h2>
+
+                <div class="prose prose-invert max-w-none">
+                    <p class="text-xl text-gray-400 mb-6">
+                        Register a human-readable <code class="text-primary">name.axl</code> for your address.
+                    </p>
+
+                    <h3 class="text-xl font-bold text-white mb-4">Registration Costs</h3>
+                    <div class="bg-surface-dark border border-border-dark rounded-xl p-6 mb-6">
+                        <ul class="space-y-2 text-gray-300">
+                            <li><strong class="text-white">Commit Fee:</strong> 0.05 AXL (non-refundable)</li>
+                            <li><strong class="text-white">Register Fee:</strong> 1 AXL (90 days)</li>
+                            <li><strong class="text-white">Renew Fee:</strong> 0.5 AXL (90 days)</li>
+                            <li><strong class="text-white">Grace Period:</strong> 14 days after expiry</li>
+                        </ul>
+                    </div>
+
+                    <h3 class="text-xl font-bold text-white mb-4">Commit-Reveal Process</h3>
+                    <div class="space-y-4">
+                        <div class="bg-surface-dark border border-border-dark rounded-xl p-6">
+                            <div class="flex items-start gap-4">
+                                <span
+                                    class="flex-shrink-0 size-10 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold">1</span>
+                                <div>
+                                    <h4 class="font-bold text-white mb-2">Generate Salt & Hash</h4>
+                                    <p class="text-sm text-gray-300">Create random salt and hash with name, owner,
+                                        duration</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-surface-dark border border-border-dark rounded-xl p-6">
+                            <div class="flex items-start gap-4">
+                                <span
+                                    class="flex-shrink-0 size-10 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold">2</span>
+                                <div>
+                                    <h4 class="font-bold text-white mb-2">Send Commit Transaction</h4>
+                                    <p class="text-sm text-gray-300">Submit commitment hash onchain (0.05 AXL fee)</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-surface-dark border border-border-dark rounded-xl p-6">
+                            <div class="flex items-start gap-4">
+                                <span
+                                    class="flex-shrink-0 size-10 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold">3</span>
+                                <div>
+                                    <h4 class="font-bold text-white mb-2">Wait 5 Blocks</h4>
+                                    <p class="text-sm text-gray-300">Minimum wait before revealing (~10 seconds)</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-surface-dark border border-border-dark rounded-xl p-6">
+                            <div class="flex items-start gap-4">
+                                <span
+                                    class="flex-shrink-0 size-10 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold">4</span>
+                                <div>
+                                    <h4 class="font-bold text-white mb-2">Reveal & Register</h4>
+                                    <p class="text-sm text-gray-300">Provide original values to register name (1 AXL
+                                        fee)</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- G. Explorer Guide -->
+            <section id="explorer-guide" class="mb-16">
+                <h2 class="text-3xl font-bold text-white mb-6">Explorer Guide</h2>
+
+                <div class="prose prose-invert max-w-none">
+                    <p class="text-gray-300 mb-6">
+                        The AxonL1 Explorer lets you search and view all onchain activity.
+                    </p>
+
+                    <h3 class="text-xl font-bold text-white mb-4">Global Search</h3>
+                    <div class="bg-surface-dark border border-border-dark rounded-xl p-6 mb-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div><strong class="text-white">Block Height:</strong> <code
+                                    class="text-sm text-gray-400">1204550</code></div>
+                            <div><strong class="text-white">Transaction Hash:</strong> <code
+                                    class="text-sm text-gray-400">0x7a...8b2</code></div>
+                            <div><strong class="text-white">Address:</strong> <code
+                                    class="text-sm text-gray-400">axl1...</code></div>
+                            <div><strong class="text-white">ANS Name:</strong> <code
+                                    class="text-sm text-gray-400">name.axl</code></div>
+                        </div>
+                    </div>
+
+                    <a href="explorer.html"
+                        class="inline-flex items-center gap-2 px-6 py-3 bg-surface-dark border border-border-dark hover:border-primary text-white hover:text-primary font-bold rounded-lg transition-colors">
+                        <img src="assets/images/icons/search.png" alt="Search" class="w-5 h-5 object-contain" />
+                        Open Explorer
+                    </a>
+                </div>
+            </section>
+
+            <!-- H. Build on AxonL1 -->
+            <section id="build" class="mb-16">
+                <h2 class="text-3xl font-bold text-white mb-6">Build on AxonL1</h2>
+
+                <div class="prose prose-invert max-w-none">
+                    <p class="text-gray-300 mb-6">Developer quickstart guide for building on AxonL1.</p>
+
+                    <h3 class="text-xl font-bold text-white mb-4">Setup</h3>
+                    <div class="bg-black/50 rounded-xl p-4 mb-6">
+                        <pre class="text-sm overflow-x-auto"><code class="text-primary"># Install CLI (example)
+npm install -g @axonl1/cli
+
+# Initialize project
+axonl1 init my-agent
+
+# Configure RPC endpoint
+axonl1 config set rpc https://rpc.axonl1-testnet.network</code></pre>
+                    </div>
+
+                    <h3 class="text-xl font-bold text-white mb-4">Send First Transaction</h3>
+                    <div class="bg-black/50 rounded-xl p-4">
+                        <pre class="text-sm overflow-x-auto"><code class="text-primary">// Transfer AXL
+axonl1 tx send [recipient] 1000000uaxl --from mykey
+
+// Check receipt in explorer
+axonl1 query tx [txhash]</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- I. Transactions & Fees -->
+            <section id="transactions" class="mb-16">
+                <h2 class="text-3xl font-bold text-white mb-6">Transactions & Fees</h2>
+
+                <div class="prose prose-invert max-w-none">
+                    <h3 class="text-xl font-bold text-white mb-4">Fee Model</h3>
+                    <div class="bg-surface-dark border border-border-dark rounded-xl p-6 mb-6">
+                        <ul class="space-y-2 text-gray-300">
+                            <li><strong class="text-white">Minimum Fee:</strong> 0.001 AXL per transaction</li>
+                            <li><strong class="text-white">Standard Transfer:</strong> ~0.002 AXL</li>
+                            <li><strong class="text-white">Max Transaction Size:</strong> 1 MB</li>
+                        </ul>
+                    </div>
+
+                    <h3 class="text-xl font-bold text-white mb-4">Transaction Lifecycle</h3>
+                    <div class="bg-surface-dark border border-border-dark rounded-xl p-6">
+                        <ol class="space-y-2 text-gray-300 list-decimal list-inside">
+                            <li>Sign transaction with wallet</li>
+                            <li>Broadcast to RPC endpoint</li>
+                            <li>Included in next block (~2 seconds)</li>
+                            <li>Confirmed and finalized</li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+            <!-- J. Core Modules Overview -->
+            <section id="modules" class="mb-16">
+                <h2 class="text-3xl font-bold text-white mb-6">Core Modules Overview</h2>
+
+                <div class="prose prose-invert max-w-none">
+                    <p class="text-gray-300 mb-6">AxonL1 ships 8 core modules for automation and agent operations.</p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-surface-dark border border-border-dark rounded-xl p-6">
+                            <h4 class="font-bold text-white mb-2">1. Axon Accounts</h4>
+                            <p class="text-sm text-gray-400">Address state, balances, nonce management</p>
+                        </div>
+                        <div class="bg-surface-dark border border-border-dark rounded-xl p-6">
+                            <h4 class="font-bold text-white mb-2">2. Axon Consensus</h4>
+                            <p class="text-sm text-gray-400">Validator set and epoch rotation</p>
+                        </div>
+                        <div class="bg-surface-dark border border-border-dark rounded-xl p-6">
+                            <h4 class="font-bold text-white mb-2">3. Axon Fee Market</h4>
+                            <p class="text-sm text-gray-400">Automation-friendly pricing</p>
+                        </div>
+                        <div class="bg-surface-dark border border-border-dark rounded-xl p-6">
+                            <h4 class="font-bold text-white mb-2">4. Axon Scheduler</h4>
+                            <p class="text-sm text-gray-400">Task automation engine</p>
+                        </div>
+                        <div class="bg-surface-dark border border-border-dark rounded-xl p-6">
+                            <h4 class="font-bold text-white mb-2">5. Axon Agent Registry</h4>
+                            <p class="text-sm text-gray-400">AgentID and key rotation</p>
+                        </div>
+                        <div class="bg-surface-dark border border-border-dark rounded-xl p-6">
+                            <h4 class="font-bold text-white mb-2">6. Axon Permissions</h4>
+                            <p class="text-sm text-gray-400">Policy-based access control</p>
+                        </div>
+                        <div class="bg-surface-dark border border-border-dark rounded-xl p-6">
+                            <h4 class="font-bold text-white mb-2">7. Axon Modules Framework</h4>
+                            <p class="text-sm text-gray-400">Module interface standards</p>
+                        </div>
+                        <div class="bg-surface-dark border border-border-dark rounded-xl p-6">
+                            <h4 class="font-bold text-white mb-2">8. Axon Governance</h4>
+                            <p class="text-sm text-gray-400">Proposals and voting</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- K. Scheduler -->
+            <section id="scheduler" class="mb-16">
+                <h2 class="text-3xl font-bold text-white mb-6">Scheduler - Automation Tasks</h2>
+
+                <div class="prose prose-invert max-w-none">
+                    <p class="text-gray-300 mb-6">Native automation engine for deterministic task execution.</p>
+
+                    <h3 class="text-xl font-bold text-white mb-4">Trigger Types</h3>
+                    <div class="bg-surface-dark border border-border-dark rounded-xl p-6 mb-6">
+                        <ul class="space-y-2 text-gray-300">
+                            <li><strong class="text-white">Time-based:</strong> Execute at intervals or specific
+                                timestamps</li>
+                            <li><strong class="text-white">Block-based:</strong> Execute every N blocks or at target
+                                height</li>
+                            <li><strong class="text-white">Event-based:</strong> Trigger on specific onchain events
+                                (coming soon)</li>
+                        </ul>
+                    </div>
+
+                    <h3 class="text-xl font-bold text-white mb-4">Task Receipts</h3>
+                    <div class="bg-surface-dark border border-border-dark rounded-xl p-6">
+                        <p class="text-gray-300 mb-3">Every task execution emits a receipt with:</p>
+                        <ul class="space-y-1 text-sm text-gray-400">
+                            <li>• TaskID and run timestamp</li>
+                            <li>• Success/failure status</li>
+                            <li>• Gas and fees used</li>
+                            <li>• Output hash and event logs</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- L. Agent Registry -->
+            <section id="agent-registry" class="mb-16">
+                <h2 class="text-3xl font-bold text-white mb-6">Agent Registry</h2>
+
+                <div class="prose prose-invert max-w-none">
+                    <p class="text-gray-300 mb-6">Register agents as first-class identities with AgentID.</p>
+
+                    <h3 class="text-xl font-bold text-white mb-4">AgentID Model</h3>
+                    <div class="bg-surface-dark border border-border-dark rounded-xl p-6 mb-6">
+                        <ul class="space-y-2 text-gray-300">
+                            <li><strong class="text-white">Agent Key:</strong> Signs execution transactions</li>
+                            <li><strong class="text-white">Owner Key:</strong> Controls metadata and rotation</li>
+                            <li><strong class="text-white">Metadata:</strong> Label, code binding, stake</li>
+                        </ul>
+                    </div>
+
+                    <h3 class="text-xl font-bold text-white mb-4">Key Rotation</h3>
+                    <div class="bg-surface-dark border border-border-dark rounded-xl p-6">
+                        <p class="text-gray-300">Owner can rotate agent key onchain for security. All rotation events
+                            are logged in explorer.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- M. Permissions -->
+            <section id="permissions" class="mb-16">
+                <h2 class="text-3xl font-bold text-white mb-6">Permissions</h2>
+
+                <div class="prose prose-invert max-w-none">
+                    <p class="text-gray-300 mb-6">Granular access control for automation and agent actions.</p>
+
+                    <h3 class="text-xl font-bold text-white mb-4">PermissionPolicy Model</h3>
+                    <div class="bg-surface-dark border border-border-dark rounded-xl p-6 mb-6">
+                        <ul class="space-y-2 text-gray-300">
+                            <li><strong class="text-white">Scope:</strong> Module, method, asset constraints</li>
+                            <li><strong class="text-white">Amount Limits:</strong> Max per action and per window</li>
+                            <li><strong class="text-white">Rate Limits:</strong> Max actions per time window</li>
+                            <li><strong class="text-white">Time Bounds:</strong> Start and end times</li>
+                            <li><strong class="text-white">Emergency Controls:</strong> Pause and revoke</li>
+                        </ul>
+                    </div>
+
+                    <h3 class="text-xl font-bold text-white mb-4">Example Policy</h3>
+                    <div class="bg-black/50 rounded-xl p-4">
+                        <pre class="text-sm overflow-x-auto"><code class="text-primary">// Agent trading limit: 100 AXL per day
+{
+  subject: "agent:abc123",
+  scope: "trading",
+  max_amount_per_action: "10000000uaxl",
+  max_amount_per_day: "100000000uaxl",
+  expiry: "2026-12-31T00:00:00Z"
+}</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- N. Governance -->
+            <section id="governance" class="mb-16">
+                <h2 class="text-3xl font-bold text-white mb-6">Governance</h2>
+
+                <div class="prose prose-invert max-w-none">
+                    <p class="text-gray-300 mb-6">Onchain governance for parameter changes and upgrades.</p>
+
+                    <h3 class="text-xl font-bold text-white mb-4">Proposal Types</h3>
+                    <div class="bg-surface-dark border border-border-dark rounded-xl p-6 mb-6">
+                        <ul class="space-y-2 text-gray-300">
+                            <li><strong class="text-white">Parameter Change:</strong> Modify chain parameters</li>
+                            <li><strong class="text-white">Module Upgrade:</strong> Update core modules</li>
+                            <li><strong class="text-white">Treasury Operations:</strong> Allocate funds</li>
+                        </ul>
+                    </div>
+
+                    <h3 class="text-xl font-bold text-white mb-4">Voting Process</h3>
+                    <div class="bg-surface-dark border border-border-dark rounded-xl p-6">
+                        <ol class="space-y-2 text-gray-300 list-decimal list-inside">
+                            <li>Proposal submitted with deposit</li>
+                            <li>Voting period begins (7 days)</li>
+                            <li>Quorum and threshold checked</li>
+                            <li>Execution after timelock</li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+            <!-- O. Run a Node -->
+            <section id="node" class="mb-16">
+                <h2 class="text-3xl font-bold text-white mb-6">Run a Node</h2>
+
+                <div class="prose prose-invert max-w-none">
+                    <p class="text-gray-300 mb-6">Run your own AxonL1 node for development or production.</p>
+
+                    <h3 class="text-xl font-bold text-white mb-4">Requirements</h3>
+                    <div class="bg-surface-dark border border-border-dark rounded-xl p-6 mb-6">
+                        <ul class="space-y-2 text-gray-300">
+                            <li><strong class="text-white">CPU:</strong> 4+ cores</li>
+                            <li><strong class="text-white">RAM:</strong> 8GB minimum, 16GB recommended</li>
+                            <li><strong class="text-white">Disk:</strong> 500GB SSD</li>
+                            <li><strong class="text-white">Bandwidth:</strong> 100 Mbps</li>
+                        </ul>
+                    </div>
+
+                    <h3 class="text-xl font-bold text-white mb-4">Quick Setup</h3>
+                    <div class="bg-black/50 rounded-xl p-4">
+                        <pre class="text-sm overflow-x-auto"><code class="text-primary"># Download binary
+wget https://releases.axonl1.network/latest
+
+# Initialize node
+axonl1 init my-node --chain-id axonl1-testnet-1
+
+# Start node
+axonl1 start</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- P. Validator Guide -->
+            <section id="validator" class="mb-16">
+                <h2 class="text-3xl font-bold text-white mb-6">Validator Guide</h2>
+
+                <div class="prose prose-invert max-w-none">
+                    <p class="text-gray-300 mb-6">Become a validator to help secure the AxonL1 network.</p>
+
+                    <div class="bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-6">
+                        <div class="flex gap-3">
+                            <span class="material-symbols-outlined text-yellow-400">info</span>
+                            <div>
+                                <div class="font-bold text-white mb-1">Testnet Only</div>
+                                <p class="text-sm text-gray-300">Validator program details for mainnet will be announced
+                                    separately.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Q. RPC & APIs -->
+            <section id="rpc" class="mb-16">
+                <h2 class="text-3xl font-bold text-white mb-6">RPC & APIs</h2>
+
+                <div class="prose prose-invert max-w-none">
+                    <h3 class="text-xl font-bold text-white mb-4">Common RPC Methods</h3>
+                    <div class="bg-surface-dark border border-border-dark rounded-xl p-6 mb-6">
+                        <ul class="space-y-2 text-sm font-mono text-gray-400">
+                            <li>• <code class="text-primary">GET /block</code> - Get block by height</li>
+                            <li>• <code class="text-primary">GET /tx</code> - Get transaction by hash</li>
+                            <li>• <code class="text-primary">POST /tx</code> - Broadcast transaction</li>
+                            <li>• <code class="text-primary">GET /balance</code> - Query address balance</li>
+                        </ul>
+                    </div>
+
+                    <h3 class="text-xl font-bold text-white mb-4">WebSocket</h3>
+                    <div class="bg-black/50 rounded-xl p-4">
+                        <pre class="text-sm overflow-x-auto"><code class="text-primary">// Subscribe to new blocks
+ws://rpc.axonl1-testnet.network/websocket
+
+{
+  "method": "subscribe",
+  "params": ["newBlocks"]
+}</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- R. Security -->
+            <section id="security" class="mb-16">
+                <h2 class="text-3xl font-bold text-white mb-6">Security</h2>
+
+                <div class="prose prose-invert max-w-none">
+                    <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-6 mb-6">
+                        <div class="flex gap-3">
+                            <span class="material-symbols-outlined text-red-400">warning</span>
+                            <div>
+                                <div class="font-bold text-white mb-1">Testnet Warning</div>
+                                <p class="text-sm text-gray-300">Testnet tokens have no real value. Never send real
+                                    funds to testnet addresses.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3 class="text-xl font-bold text-white mb-4">Best Practices</h3>
+                    <div class="bg-surface-dark border border-border-dark rounded-xl p-6">
+                        <ul class="space-y-2 text-gray-300">
+                            <li>✓ Never share private keys or seed phrases</li>
+                            <li>✓ Use separate wallets for testnet and mainnet</li>
+                            <li>✓ Verify contract addresses before interacting</li>
+                            <li>✓ Enable 2FA on all accounts</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- S. FAQ -->
+            <section id="faq" class="mb-16">
+                <h2 class="text-3xl font-bold text-white mb-6">FAQ</h2>
+
+                <div class="prose prose-invert max-w-none space-y-6">
+                    <div class="bg-surface-dark border border-border-dark rounded-xl p-6">
+                        <h4 class="font-bold text-white mb-2">Why did my transaction fail?</h4>
+                        <p class="text-sm text-gray-300">Check: insufficient balance, wrong fee amount, or invalid
+                            recipient address.</p>
+                    </div>
+
+                    <div class="bg-surface-dark border border-border-dark rounded-xl p-6">
+                        <h4 class="font-bold text-white mb-2">How do I claim from the faucet quickly?</h4>
+                        <p class="text-sm text-gray-300">Use your ANS name for faster resolution and ensure you're past
+                            the cooldown period.</p>
+                    </div>
+
+                    <div class="bg-surface-dark border border-border-dark rounded-xl p-6">
+                        <h4 class="font-bold text-white mb-2">Why did commit-reveal fail?</h4>
+                        <p class="text-sm text-gray-300">Ensure you waited 5+ blocks after commit and used correct
+                            salt/name combination.</p>
+                    </div>
+
+                    <div class="bg-surface-dark border border-border-dark rounded-xl p-6">
+                        <h4 class="font-bold text-white mb-2">What happens when my name expires?</h4>
+                        <p class="text-sm text-gray-300">You have a 14-day grace period to renew. After that, the name
+                            becomes available to others.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- T. Changelog -->
+            <section id="changelog" class="mb-16">
+                <h2 class="text-3xl font-bold text-white mb-6">Changelog</h2>
+
+                <div class="prose prose-invert max-w-none">
+                    <div class="space-y-6">
+                        <div class="bg-surface-dark border border-border-dark rounded-xl p-6">
+                            <div class="flex items-start gap-4">
+                                <span class="text-primary font-bold">v0.1.0</span>
+                                <div class="flex-1">
+                                    <div class="text-sm text-gray-400 mb-2">January 2026</div>
+                                    <ul class="text-sm text-gray-300 space-y-1">
+                                        <li>• Testnet launch with basic modules</li>
+                                        <li>• ANS commit-reveal registration</li>
+                                        <li>• Faucet and explorer UI</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- U. Support -->
+            <section id="support" class="mb-16">
+                <h2 class="text-3xl font-bold text-white mb-6">Support</h2>
+
+                <div class="prose prose-invert max-w-none">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <a href="#"
+                            class="bg-surface-dark border border-border-dark hover:border-primary rounded-xl p-6 transition-colors group">
+                            <span class="material-symbols-outlined text-primary text-3xl mb-3 block">forum</span>
+                            <h4 class="font-bold text-white mb-2 group-hover:text-primary">Discord Community</h4>
+                            <p class="text-sm text-gray-400">Join our Discord for real-time help</p>
+                        </a>
+
+                        <a href="#"
+                            class="bg-surface-dark border border-border-dark hover:border-primary rounded-xl p-6 transition-colors group">
+                            <span class="material-symbols-outlined text-primary text-3xl mb-3 block">bug_report</span>
+                            <h4 class="font-bold text-white mb-2 group-hover:text-primary">GitHub Issues</h4>
+                            <p class="text-sm text-gray-400">Report bugs and request features</p>
+                        </a>
+
+                        <a href="#"
+                            class="bg-surface-dark border border-border-dark hover:border-primary rounded-xl p-6 transition-colors group">
+                            <span class="material-symbols-outlined text-primary text-3xl mb-3 block">article</span>
+                            <h4 class="font-bold text-white mb-2 group-hover:text-primary">Developer Blog</h4>
+                            <p class="text-sm text-gray-400">Latest updates and tutorials</p>
+                        </a>
+
+                        <a href="#"
+                            class="bg-surface-dark border border-border-dark hover:border-primary rounded-xl p-6 transition-colors group">
+                            <span class="material-symbols-outlined text-primary text-3xl mb-3 block">mail</span>
+                            <h4 class="font-bold text-white mb-2 group-hover:text-primary">Email Support</h4>
+                            <p class="text-sm text-gray-400">support@axonl1.network</p>
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        // Sidebar toggle
+        document.getElementById('sidebar-toggle').addEventListener('click', function () {
+            document.getElementById('sidebar').classList.toggle('sidebar-hidden');
+        });
+
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    // Update active sidebar link
+                    document.querySelectorAll('#sidebar a').forEach(link => {
+                        link.classList.remove('text-white', 'bg-surface-dark-lighter');
+                        link.classList.add('text-gray-400');
+                    });
+                    this.classList.remove('text-gray-400');
+                    this.classList.add('text-white', 'bg-surface-dark-lighter');
+                }
+            });
+        });
+
+        // Copy to clipboard
+        document.querySelectorAll('.group').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const code = this.querySelector('.font-mono');
+                if (code) {
+                    navigator.clipboard.writeText(code.textContent);
+                }
+            });
+        });
+    </script>
+
+    <!-- Scroll Reveal Animation -->
+    <link rel="stylesheet" href="scroll-reveal.css">
+    <script src="scroll-reveal.js"></script>
+</body>
+
+</html>

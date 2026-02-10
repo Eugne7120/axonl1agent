@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Swap - AxonL1 DEX</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <!-- Theme Configuration -->
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#c7ff2e",
+                        "primary-hover": "#d4ff5e",
+                        "background-light": "#f8f8f5",
+                        "background-dark": "#0a0c05",
+                        "surface-dark": "#161a0d",
+                        "surface-dark-lighter": "#212912",
+                        "border-dark": "#2d3617",
+                        "text-secondary": "#a1a1aa",
+                        "text-muted": "#bdce8d",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"],
+                        "mono": ["monospace"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.5rem",
+                        "lg": "1rem",
+                        "xl": "1.5rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0c05 0%, #161a0d 100%);
+        }
+
+        /* Animated Gradient Background */
+        @keyframes gradient-shift {
+
+            0%,
+            100% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg,
+                    rgba(199, 255, 46, 0.03) 0%,
+                    rgba(34, 197, 94, 0.03) 50%,
+                    rgba(199, 255, 46, 0.03) 100%);
+            background-size: 200% 200%;
+            animation: gradient-shift 15s ease infinite;
+        }
+
+        /* Swap Card Glow Effect */
+        .swap-card {
+            position: relative;
+            background: linear-gradient(145deg, #161a0d 0%, #212912 100%);
+        }
+
+        .swap-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: inherit;
+            padding: 2px;
+            background: linear-gradient(135deg, #c7ff2e, #22c55e, #c7ff2e);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            /* Allow clicks to pass through to buttons/inputs */
+        }
+
+        .swap-card:hover::before {
+            opacity: 0.5;
+        }
+
+        /* Animated Input Focus */
+        input[type="number"]:focus {
+            animation: input-glow 0.3s ease-out;
+        }
+
+        @keyframes input-glow {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.02);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* Token Button Hover Effect */
+        .token-btn {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .token-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(199, 255, 46, 0.1);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .token-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        /* Swap Direction Button */
+        .swap-direction-btn {
+            position: relative;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 0 20px rgba(199, 255, 46, 0);
+        }
+
+        .swap-direction-btn:hover {
+            transform: rotate(180deg) scale(1.1);
+            box-shadow: 0 0 30px rgba(199, 255, 46, 0.5);
+            border-color: #c7ff2e !important;
+        }
+
+        /* Rate Card Pulse */
+        @keyframes rate-pulse {
+
+            0%,
+            100% {
+                background-color: rgba(33, 41, 18, 0.5);
+                box-shadow: 0 0 0 0 rgba(199, 255, 46, 0);
+            }
+
+            50% {
+                background-color: rgba(199, 255, 46, 0.05);
+                box-shadow: 0 0 20px 0 rgba(199, 255, 46, 0.1);
+            }
+        }
+
+        .rate-card {
+            animation: rate-pulse 3s ease-in-out infinite;
+        }
+
+        /* Slippage Button Active State */
+        .slippage-btn {
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .slippage-btn.active {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(199, 255, 46, 0.3);
+        }
+
+        .slippage-btn:not(.active):hover {
+            transform: translateY(-2px);
+        }
+
+        /* Pool Card Hover Animation */
+        .pool-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            background: linear-gradient(145deg, #161a0d, #212912);
+        }
+
+        .pool-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4),
+                0 0 40px rgba(199, 255, 46, 0.1);
+        }
+
+        /* APY Badge Glow */
+        .apy-badge {
+            position: relative;
+            animation: badge-glow 2s ease-in-out infinite;
+        }
+
+        @keyframes badge-glow {
+
+            0%,
+            100% {
+                box-shadow: 0 0 10px rgba(199, 255, 46, 0.3);
+            }
+
+            50% {
+                box-shadow: 0 0 20px rgba(199, 255, 46, 0.6);
+            }
+        }
+
+        /* Number Counter Animation */
+        @keyframes number-pop {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+                color: #c7ff2e;
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .number-update {
+            animation: number-pop 0.4s ease-out;
+        }
+
+        /* Shimmer Effect */
+        @keyframes shimmer {
+            0% {
+                background-position: -1000px 0;
+            }
+
+            100% {
+                background-position: 1000px 0;
+            }
+        }
+
+        .shimmer {
+            background: linear-gradient(90deg,
+                    transparent 0%,
+                    rgba(199, 255, 46, 0.1) 50%,
+                    transparent 100%);
+            background-size: 1000px 100%;
+            animation: shimmer 3s infinite;
+        }
+
+        /* Floating Animation */
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Stats Card Hover */
+        .stats-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .stats-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(199, 255, 46, 0.15);
+        }
+    </style>
+</head>
+
+<body
+    class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white min-h-screen flex flex-col overflow-x-hidden">
+    <!-- Header -->
+    <header class="sticky top-0 z-50 w-full border-b border-border-dark bg-background-dark/80 backdrop-blur-md">
+        <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex h-16 items-center justify-between">
+                <!-- Logo -->
+                <a href="index.html" class="flex items-center gap-3">
+                    <img src="assets/images/logo-sm.png" alt="AxonL1" class="size-8 object-contain" />
+                    <h2 class="text-white text-xl font-bold tracking-tight">AxonL1</h2>
+                </a>
+                <!-- Desktop Nav -->
+                <nav class="hidden md:flex items-center gap-8">
+                    <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                        href="index.html">Home</a>
+                    <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                        href="explorer.html">Explorer</a>
+                    <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                        href="dashboard.html">Dashboard</a>
+                    <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                        href="agents.html">Agents</a>
+                    <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                        href="staking.html">Staking</a>
+                    <a class="text-primary text-sm font-medium transition-colors" href="dex.html">Swap</a>
+                    <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                        href="faucet.html">Faucet</a>
+                    <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                        href="docs.html">Docs</a>
+                </nav>
+                <!-- CTA -->
+                <div class="flex items-center gap-3">
+                    <!-- Dummy Mode Toggle -->
+                    <button id="dummyModeToggle"
+                        class="dummy-toggle-btn hidden sm:flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-bold uppercase tracking-wide transition-all">
+                        <span class="material-symbols-outlined text-[16px]">science</span>
+                        <span>Dummy</span>
+                    </button>
+                    <button id="connectWalletBtn"
+                        class="bg-primary hover:bg-primary-hover text-background-dark text-sm font-bold px-5 py-2.5 rounded-lg transition-colors flex items-center gap-2">
+                        <img src="assets/images/icons/wallet.png" alt="Wallet" class="w-5 h-5 object-contain" />
+                        <span id="walletBtnText">Connect Wallet</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Dummy Mode Banner -->
+    <div id="dummyModeBanner" class="dummy-mode-banner" style="display: none;">
+        Testnet Dummy Mode Active - Simulated Data for Testing
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-grow w-full gradient-bg">
+        <!-- Hero Section -->
+        <section class="relative py-12 lg:py-16">
+            <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-8">
+                    <h1 class="text-4xl md:text-5xl font-black tracking-tight text-white mb-4">
+                        Swap Tokens <span
+                            class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-green-400">Instantly</span>
+                    </h1>
+                    <p class="text-gray-400 text-lg max-w-2xl mx-auto">
+                        Trade cryptocurrencies at the best rates with low fees
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Left: Swap Interface -->
+                    <div class="lg:col-span-2">
+                        <div class="swap-card bg-surface-dark border border-border-dark rounded-2xl p-8 shadow-2xl">
+                            <!-- Swap Card -->
+                            <div class="space-y-4">
+                                <!-- From Token -->
+                                <div class="bg-background-dark border border-border-dark rounded-xl p-6">
+                                    <div class="flex items-center justify-between mb-3">
+                                        <span class="text-sm font-medium text-text-muted">From</span>
+                                        <span class="text-xs text-text-muted">Balance: <span
+                                                id="fromBalance">0</span></span>
+                                    </div>
+                                    <div class="flex items-center gap-4">
+                                        <button id="fromTokenBtn" onclick="DexEngine.openTokenModal('from')"
+                                            class="token-btn flex items-center gap-2 bg-surface-dark-lighter border border-border-dark rounded-lg px-4 py-3 hover:border-primary/50 transition-all">
+                                            <div
+                                                class="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
+                                                <span class="text-primary font-bold text-sm"
+                                                    id="fromTokenSymbol">AXN</span>
+                                            </div>
+                                            <span class="text-white font-bold" id="fromTokenName">AXN</span>
+                                            <span class="material-symbols-outlined text-text-muted">expand_more</span>
+                                        </button>
+                                        <div class="flex-1">
+                                            <input type="number" id="fromAmount" placeholder="0.00"
+                                                class="w-full bg-transparent border-none text-3xl md:text-4xl font-bold text-white placeholder-text-secondary/30 focus:outline-none text-right"
+                                                value="">
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center justify-between mt-3">
+                                        <span class="text-sm text-text-muted" id="fromUSD">$0.00</span>
+                                        <button onclick="DexEngine.setMaxAmount()"
+                                            class="text-xs font-bold text-primary hover:text-primary-hover transition-colors">
+                                            MAX
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Swap Button -->
+                                <div class="flex justify-center -my-2 relative z-10">
+                                    <button onclick="DexEngine.swapDirection()"
+                                        class="swap-direction-btn bg-surface-dark border-2 border-border-dark hover:border-primary rounded-full p-3">
+                                        <span class="material-symbols-outlined text-primary text-2xl">swap_vert</span>
+                                    </button>
+                                </div>
+
+                                <!-- To Token -->
+                                <div class="bg-background-dark border border-border-dark rounded-xl p-6">
+                                    <div class="flex items-center justify-between mb-3">
+                                        <span class="text-sm font-medium text-text-muted">To</span>
+                                        <span class="text-xs text-text-muted">Balance: <span
+                                                id="toBalance">0</span></span>
+                                    </div>
+                                    <div class="flex items-center gap-4">
+                                        <button id="toTokenBtn" onclick="DexEngine.openTokenModal('to')"
+                                            class="token-btn flex items-center gap-2 bg-surface-dark-lighter border border-border-dark rounded-lg px-4 py-3 hover:border-primary/50 transition-all">
+                                            <div
+                                                class="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center">
+                                                <span class="text-blue-400 font-bold text-sm"
+                                                    id="toTokenSymbol">USDC</span>
+                                            </div>
+                                            <span class="text-white font-bold" id="toTokenName">USDC</span>
+                                            <span class="material-symbols-outlined text-text-muted">expand_more</span>
+                                        </button>
+                                        <div class="flex-1">
+                                            <input type="number" id="toAmount" placeholder="0.00" readonly
+                                                class="w-full bg-transparent border-none text-3xl md:text-4xl font-bold text-white placeholder-text-secondary/30 focus:outline-none text-right"
+                                                value="">
+                                        </div>
+                                    </div>
+                                    <div class="mt-3">
+                                        <span class="text-sm text-text-muted" id="toUSD">$0.00</span>
+                                    </div>
+                                </div>
+
+                                <!-- Exchange Rate -->
+                                <div class="rate-card bg-surface-dark-lighter border border-border-dark rounded-lg p-4">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-sm text-text-muted">Rate</span>
+                                        <span class="text-sm font-mono text-white counter-update" id="exchangeRate">1
+                                            AXN = 0.4955 USDC</span>
+                                    </div>
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-sm text-text-muted">Price Impact</span>
+                                        <span class="text-sm font-bold text-emerald-400" id="priceImpact">
+                                            < 0.01%</span>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm text-text-muted">Fee (0.3%)</span>
+                                        <span class="text-sm text-white" id="swapFee">0 AXN</span>
+                                    </div>
+                                </div>
+
+                                <!-- Swap Button -->
+                                <button onclick="DexEngine.executeSwap()" id="swapBtn"
+                                    class="w-full bg-primary hover:bg-primary-hover text-background-dark text-lg font-bold py-4 rounded-xl transition-all hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+                                    disabled>
+                                    Connect Wallet
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Info & Stats -->
+                    <div class="space-y-6">
+                        <!-- Slippage Settings -->
+                        <div class="bg-surface-dark border border-border-dark rounded-xl p-6">
+                            <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">settings</span>
+                                Settings
+                            </h3>
+                            <div>
+                                <label class="text-sm text-text-muted mb-2 block">Slippage Tolerance</label>
+                                <div class="flex gap-2">
+                                    <button onclick="DexEngine.setSlippage(0.5)"
+                                        class="flex-1 slippage-btn bg-surface-dark-lighter border border-border-dark rounded-lg py-2 text-sm font-bold text-white hover:border-primary transition-all">
+                                        0.5%
+                                    </button>
+                                    <button onclick="DexEngine.setSlippage(1.0)"
+                                        class="flex-1 slippage-btn active bg-surface-dark-lighter border border-primary rounded-lg py-2 text-sm font-bold text-primary transition-all">
+                                        1.0%
+                                    </button>
+                                    <button onclick="DexEngine.setSlippage(3.0)"
+                                        class="flex-1 slippage-btn bg-surface-dark-lighter border border-border-dark rounded-lg py-2 text-sm font-bold text-white hover:border-primary transition-all">
+                                        3.0%
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Stats -->
+                        <div class="stats-card bg-surface-dark border border-border-dark rounded-xl p-6">
+                            <h3 class="text-lg font-bold text-white mb-4">24h Stats</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <div class="text-xs text-text-muted mb-1">Volume</div>
+                                    <div class="text-xl font-bold text-white">$8.4M</div>
+                                </div>
+                                <div>
+                                    <div class="text-xs text-text-muted mb-1">Total Liquidity</div>
+                                    <div class="text-xl font-bold text-white">$45.2M</div>
+                                </div>
+                                <div>
+                                    <div class="text-xs text-text-muted mb-1">Active Pairs</div>
+                                    <div class="text-xl font-bold text-white">12</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Recent Swaps Section -->
+        <section class="py-12 lg:py-16 border-t border-border-dark">
+            <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between mb-8">
+                    <h2 class="text-3xl font-black tracking-tight text-white">Recent Swaps</h2>
+                    <button onclick="DexEngine.clearSwapHistory()"
+                        class="text-sm text-text-muted hover:text-primary transition-colors">
+                        Clear History
+                    </button>
+                </div>
+
+                <!-- Swap History Table -->
+                <div class="bg-surface-dark border border-border-dark rounded-xl overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-surface-dark-lighter border-b border-border-dark">
+                                <tr>
+                                    <th
+                                        class="px-6 py-4 text-left text-xs font-bold text-text-muted uppercase tracking-wider">
+                                        Time</th>
+                                    <th
+                                        class="px-6 py-4 text-left text-xs font-bold text-text-muted uppercase tracking-wider">
+                                        Type</th>
+                                    <th
+                                        class="px-6 py-4 text-left text-xs font-bold text-text-muted uppercase tracking-wider">
+                                        From</th>
+                                    <th
+                                        class="px-6 py-4 text-left text-xs font-bold text-text-muted uppercase tracking-wider">
+                                        To</th>
+                                    <th
+                                        class="px-6 py-4 text-left text-xs font-bold text-text-muted uppercase tracking-wider">
+                                        Rate</th>
+                                    <th
+                                        class="px-6 py-4 text-left text-xs font-bold text-text-muted uppercase tracking-wider">
+                                        Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="swapHistoryTable" class="divide-y divide-border-dark">
+                                <!-- History will be inserted here -->
+                                <tr id="emptySwapHistory">
+                                    <td colspan="6" class="px-6 py-12 text-center text-text-muted">
+                                        <span class="material-symbols-outlined text-6xl mb-4 block">swap_horiz</span>
+                                        No swap history yet. Make your first swap!
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Liquidity Pools Section -->
+        <section class="py-12 lg:py-16 border-t border-border-dark bg-surface-dark/30">
+            <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-3xl font-black tracking-tight text-white mb-8">Top Liquidity Pools</h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="liquidityPoolsGrid">
+                    <!-- Pools will be inserted here -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Token Selection Modal -->
+    <div id="tokenModal" class="fixed inset-0 z-50 flex items-center justify-center hidden">
+        <!-- Backdrop -->
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="DexEngine.closeTokenModal()"></div>
+
+        <!-- Modal Content -->
+        <div
+            class="relative bg-gradient-to-br from-surface-dark to-surface-dark-lighter border-2 border-primary/30 rounded-2xl p-6 max-w-md w-full mx-4 shadow-2xl transform transition-all max-h-[80vh] flex flex-col">
+            <!-- Header -->
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-bold text-white">Select Token</h3>
+                <button onclick="DexEngine.closeTokenModal()"
+                    class="text-text-muted hover:text-white transition-colors">
+                    <img src="assets/images/icons/close.png" alt="Close" class="size-6 object-contain" />
+                </button>
+            </div>
+
+            <!-- Search -->
+            <div class="mb-4">
+                <input type="text" id="tokenSearch" placeholder="Search token name or symbol..."
+                    class="w-full bg-background-dark border border-border-dark rounded-lg px-4 py-3 text-white placeholder-text-secondary focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all">
+            </div>
+
+            <!-- Popular Tokens Label -->
+            <div class="text-xs font-bold text-text-muted uppercase tracking-wide mb-3">Popular Tokens</div>
+
+            <!-- Token List -->
+            <div class="flex-1 overflow-y-auto space-y-2" id="tokenList">
+                <!-- Tokens will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-auto border-t border-border-dark bg-background-dark py-10 px-6">
+        <div class="mx-auto max-w-[1280px] flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="flex flex-col gap-2 items-center md:items-start">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg font-black text-white">AXON<span class="text-primary">L1</span></span>
+                    <span class="text-xs text-text-muted">© 2024 Axon Foundation</span>
+                </div>
+                <p class="text-xs text-text-muted max-w-sm text-center md:text-left">
+                    Swap tokens instantly with the lowest fees on AxonL1.
+                </p>
+            </div>
+            <div class="flex gap-6">
+                <a class="text-text-muted hover:text-white transition-colors" href="docs.html">Documentation</a>
+                <a class="text-text-muted hover:text-white transition-colors" href="https://github.com/axonl1agent"
+                    target="_blank">GitHub</a>
+                <a class="text-text-muted hover:text-white transition-colors" href="https://x.com/axonl1chain"
+                    target="_blank">X (Twitter)</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Live Updates CSS -->
+    <link rel="stylesheet" href="live-updates.css">
+
+    <!-- Dummy Engine Scripts -->
+    <script src="dummy-state-manager.js"></script>
+    <script src="testnet-dummy-engine.js"></script>
+
+    <!-- DEX Dummy Data & Logic -->
+    <script src="dex-dummy.js"></script>
+</body>
+
+</html>

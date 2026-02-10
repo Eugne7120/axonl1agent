@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>AxonL1 - The Programmable L1 for Autonomous Agents</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <!-- Theme Configuration -->
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#c7ff2e",
+                        "primary-hover": "#d4ff5e",
+                        "background-light": "#f8f8f5",
+                        "background-dark": "#0a0c05",
+                        "surface-dark": "#161a0d",
+                        "surface-dark-lighter": "#212912",
+                        "border-dark": "#2d3617",
+                        "text-secondary": "#a1a1aa",
+                        "text-muted": "#bdce8d",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"],
+                        "mono": ["monospace"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.5rem",
+                        "lg": "1rem",
+                        "xl": "1.5rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- Environment Diagnostic Bar -->
+    <div id="envDiag"
+        class="fixed bottom-0 left-0 right-0 bg-red-900/90 text-white text-xs p-2 z-[100] flex justify-between items-center px-4 font-mono">
+        <div>
+            <span id="diagProtocol" class="font-bold">Protocol: Unchecked</span> |
+            <span id="diagWallet">Wallet: Checking...</span>
+        </div>
+        <div>
+            <span id="diagAdvice" class="text-yellow-300 font-bold"></span>
+            <button onclick="this.parentElement.parentElement.style.display='none'"
+                class="ml-4 underline opacity-70">Close</button>
+        </div>
+    </div>
+
+    <script>
+        window.addEventListener('load', () => {
+            const proto = window.location.protocol;
+            const wallet = typeof window.ethereum !== 'undefined';
+
+            document.getElementById('diagProtocol').innerText = "Protocol: " + proto;
+            document.getElementById('diagWallet').innerText = "Wallet: " + (wallet ? "DETECTED ✅" : "NOT FOUND ❌");
+
+            const diagBar = document.getElementById('envDiag');
+            const diagAdvice = document.getElementById('diagAdvice');
+
+            if (proto === 'file:') {
+                diagBar.className = "fixed bottom-0 left-0 right-0 bg-red-900/95 text-white text-xs p-2 z-[100] flex justify-between items-center px-4 font-mono";
+                diagAdvice.innerText = "⚠ ERROR: You are opening this as a FILE. Please run 'start_server.bat' and open http://localhost:8000";
+            } else if (!wallet) {
+                diagBar.className = "fixed bottom-0 left-0 right-0 bg-orange-800/95 text-white text-xs p-2 z-[100] flex justify-between items-center px-4 font-mono";
+                diagAdvice.innerText = "⚠ WARNING: Wallet not found. Ensure MetaMask is installed and enabled for this site.";
+            } else {
+                diagBar.className = "fixed bottom-0 left-0 right-0 bg-green-900/90 text-white text-xs p-2 z-[100] flex justify-between items-center px-4 font-mono";
+                diagAdvice.innerText = "✅ Good to go! System Ready.";
+                // Auto-hide after 5s if good
+                setTimeout(() => { diagBar.style.display = 'none'; }, 5000);
+            }
+        });
+    </script>
+    <!-- Header -->
+    <header class="sticky top-0 z-50 w-full border-b border-border-dark bg-background-dark/80 backdrop-blur-md">
+        <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex h-16 items-center justify-between">
+                <!-- Logo -->
+                <a href="index.html" class="flex items-center gap-3">
+                    <img src="assets/images/logo-sm.png" alt="AxonL1" class="size-8 object-contain" />
+                    <h2 class="text-white text-xl font-bold tracking-tight">AxonL1</h2>
+                </a>
+                <!-- Desktop Nav -->
+                <nav class="hidden md:flex items-center gap-8">
+                    <a class="text-primary text-sm font-medium transition-colors" href="index.html">Home</a>
+                    <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                        href="explorer.html">Explorer</a>
+                    <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                        href="dashboard.html">Dashboard</a>
+                    <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                        href="agents.html">Agents</a>
+                    <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                        href="staking.html">Staking</a>
+                    <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                        href="dex.html">Swap</a>
+                    <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                        href="faucet.html">Faucet</a>
+                    <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                        href="docs.html">Docs</a>
+                </nav>
+                <!-- CTA -->
+                <div class="flex items-center gap-3">
+                    <!-- Dummy Mode Toggle -->
+                    <button id="dummyModeToggle"
+                        class="dummy-toggle-btn hidden sm:flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-bold uppercase tracking-wide transition-all">
+                        <span class="material-symbols-outlined text-[16px]">science</span>
+                        <span>Dummy</span>
+                    </button>
+                    <button id="connectWalletBtn"
+                        class="bg-primary hover:bg-primary-hover text-background-dark text-sm font-bold px-5 py-2.5 rounded-lg transition-colors flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+                        <span id="walletBtnText">Connect Wallet</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main class="flex-grow flex flex-col">
+        <!-- Hero Section -->
+        <section class="relative pt-12 pb-20 lg:pt-24 lg:pb-28">
+            <div
+                class="layout-content-container max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row gap-12 items-center">
+                <!-- Left Content -->
+                <div class="flex-1 flex flex-col gap-6 text-center lg:text-left z-10">
+                    <div
+                        class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 w-fit mx-auto lg:mx-0">
+                        <span class="size-2 rounded-full bg-primary animate-pulse"></span>
+                        <span class="text-primary text-xs font-bold uppercase tracking-wider">Testnet Live</span>
+                    </div>
+                    <h1 class="text-white text-5xl sm:text-6xl lg:text-7xl font-black leading-[1.1] tracking-tight">
+                        The Programmable L1 for <span
+                            class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-green-400">Autonomous
+                            Agents</span>
+                    </h1>
+                    <p class="text-gray-400 text-lg sm:text-xl max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                        High-performance blockchain infrastructure optimized for automation and interoperability. Built
+                        with a native scheduler for the next generation of decentralized applications.
+                    </p>
+                    <div class="flex flex-wrap gap-4 justify-center lg:justify-start pt-4">
+                        <a href="faucet.html"
+                            class="bg-primary hover:bg-primary-hover text-background-dark h-12 px-8 rounded-lg text-base font-bold transition-transform hover:scale-105 flex items-center gap-2">
+                            <span class="material-symbols-outlined">water_drop</span>
+                            Open Faucet
+                        </a>
+                        <button
+                            class="bg-transparent border border-gray-600 hover:border-primary text-white hover:text-primary h-12 px-8 rounded-lg text-base font-bold transition-all flex items-center gap-2">
+                            <span class="material-symbols-outlined">menu_book</span>
+                            Read Docs
+                        </button>
+                    </div>
+                </div>
+                <!-- Right Visual -->
+                <div class="flex-1 w-full max-w-[600px] lg:max-w-none relative perspective-1000">
+                    <!-- Glow effect -->
+                    <div class="absolute inset-0 bg-primary/20 blur-[100px] rounded-full opacity-50"></div>
+                    <!-- 3D Device Mock / Abstract Graphic -->
+                    <div class="relative bg-surface-dark border border-border-dark rounded-2xl aspect-square sm:aspect-video lg:aspect-square overflow-hidden shadow-2xl group"
+                        style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBoKEfWhU0HgnFIeXSZ-RCDvnPwk4I0c3igEdvG_HM_om658zwlKygJpYBioadAa1y_W8NIktn52r6bbOezYktNz-xe7CLeCYz2PcMfq5mLemiLJ3Ug1H8Q603KHPdsON-B36cb0woTQ7iJCVCw8B8TC6g9r0q5hw01bVfCnwgYDd94lxf06TV2f09_pl0EaoD0jWP2mK1pJyvC6WO56k6f_BX48r4RhUACTw6ZdSL4cJIK8GctZ8KSrdnwxoHaPB2QAcMIYnG5ISYo'); background-size: cover; background-position: center;">
+                        <div
+                            class="absolute inset-0 bg-gradient-to-t from-background-dark via-transparent to-transparent opacity-90">
+                        </div>
+                        <!-- Floating UI Elements on top of image -->
+                        <div class="absolute bottom-8 left-8 right-8 flex flex-col gap-4">
+                            <div
+                                class="bg-background-dark/80 backdrop-blur-md border border-border-dark p-4 rounded-xl flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <div class="p-2 bg-primary/10 rounded-lg text-primary">
+                                        <img src="assets/images/icons/schedule.png" alt="Schedule"
+                                            class="size-6 object-contain" />
+                                    </div>
+                                    <div>
+                                        <div class="text-xs text-gray-400">Transactions/sec</div>
+                                        <div class="text-white font-mono font-bold">12,405</div>
+                                    </div>
+                                </div>
+                                <div
+                                    class="h-8 w-24 bg-gradient-to-r from-transparent to-primary/20 rounded relative overflow-hidden">
+                                    <div class="absolute bottom-0 left-0 h-[2px] w-full bg-primary animate-pulse"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Chips / Specs Bar -->
+            <div class="mt-16 w-full border-y border-border-dark bg-surface-dark/50 backdrop-blur-sm">
+                <div class="max-w-[1280px] mx-auto">
+                    <div class="flex overflow-x-auto no-scrollbar py-4 px-4 sm:px-6 lg:px-8 gap-4 items-center">
+                        <span class="text-xs font-bold text-gray-500 uppercase tracking-widest shrink-0 mr-2">Network
+                            Details</span>
+                        <!-- Chip 1 -->
+                        <button
+                            class="group flex items-center gap-3 bg-background-dark border border-border-dark hover:border-primary/50 rounded-lg px-4 py-2 shrink-0 transition-all active:scale-95">
+                            <span
+                                class="material-symbols-outlined text-gray-400 group-hover:text-primary text-[18px]">tag</span>
+                            <div class="flex flex-col items-start">
+                                <span class="text-[10px] text-gray-500 font-bold uppercase">Chain ID</span>
+                                <span class="text-xs text-white font-mono">axon-1</span>
+                            </div>
+                            <span
+                                class="material-symbols-outlined text-gray-600 group-hover:text-white text-[14px] ml-1">content_copy</span>
+                        </button>
+                        <!-- Chip 2 -->
+                        <button
+                            class="group flex items-center gap-3 bg-background-dark border border-border-dark hover:border-primary/50 rounded-lg px-4 py-2 shrink-0 transition-all active:scale-95">
+                            <span
+                                class="material-symbols-outlined text-gray-400 group-hover:text-primary text-[18px]">currency_bitcoin</span>
+                            <div class="flex flex-col items-start">
+                                <span class="text-[10px] text-gray-500 font-bold uppercase">Denom</span>
+                                <span class="text-xs text-white font-mono">AXN</span>
+                            </div>
+                            <span
+                                class="material-symbols-outlined text-gray-600 group-hover:text-white text-[14px] ml-1">content_copy</span>
+                        </button>
+                        <!-- Chip 3 -->
+                        <button
+                            class="group flex items-center gap-3 bg-background-dark border border-border-dark hover:border-primary/50 rounded-lg px-4 py-2 shrink-0 transition-all active:scale-95">
+                            <span
+                                class="material-symbols-outlined text-gray-400 group-hover:text-primary text-[18px]">hub</span>
+                            <div class="flex flex-col items-start">
+                                <span class="text-[10px] text-gray-500 font-bold uppercase">RPC</span>
+                                <span class="text-xs text-white font-mono">rpc.axon-test.network</span>
+                            </div>
+                            <span
+                                class="material-symbols-outlined text-gray-600 group-hover:text-white text-[14px] ml-1">content_copy</span>
+                        </button>
+                        <!-- Chip 4 -->
+                        <button
+                            class="group flex items-center gap-3 bg-background-dark border border-border-dark hover:border-primary/50 rounded-lg px-4 py-2 shrink-0 transition-all active:scale-95">
+                            <span
+                                class="material-symbols-outlined text-gray-400 group-hover:text-primary text-[18px]">dns</span>
+                            <div class="flex flex-col items-start">
+                                <span class="text-[10px] text-gray-500 font-bold uppercase">ANS</span>
+                                <span class="text-xs text-white font-mono">.axon</span>
+                            </div>
+                            <span
+                                class="material-symbols-outlined text-gray-600 group-hover:text-white text-[14px] ml-1">content_copy</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- Feature Section -->
+        <section class="py-20 bg-background-dark relative">
+            <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+                    <div class="max-w-2xl">
+                        <h2 class="text-white text-3xl md:text-4xl font-black tracking-tight mb-4">Core Infrastructure
+                        </h2>
+                        <p class="text-gray-400 text-lg">Built-in primitives that power the next generation of
+                            autonomous agents, available directly at the protocol level.</p>
+                    </div>
+                    <a class="text-primary hover:text-white font-bold flex items-center gap-1 transition-colors"
+                        href="#specs">
+                        View Technical Specs <img src="assets/images/icons/arrow_forward.png" alt="->"
+                            class="w-4 h-4 object-contain" />
+                    </a>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Feature 1 -->
+                    <div
+                        class="group relative bg-surface-dark border border-border-dark rounded-xl p-8 hover:border-primary/30 transition-all hover:shadow-[0_0_30px_-10px_rgba(199,255,46,0.2)]">
+                        <div
+                            class="size-14 rounded-lg bg-background-dark border border-border-dark flex items-center justify-center mb-6 text-primary group-hover:scale-110 transition-transform duration-300">
+                            <img src="assets/images/icons/schedule.png" alt="Schedule" class="size-8 object-contain" />
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">Native Scheduler</h3>
+                        <p class="text-gray-400 mb-6 leading-relaxed">Automate transactions on-chain without reliance on
+                            off-chain bots or keepers. Set recurring tasks directly in your smart contracts.</p>
+                        <ul class="space-y-2">
+                            <li class="flex items-center gap-2 text-sm text-gray-300">
+                                <span class="material-symbols-outlined text-primary text-base">check</span> Zero-latency
+                                execution
+                            </li>
+                            <li class="flex items-center gap-2 text-sm text-gray-300">
+                                <span class="material-symbols-outlined text-primary text-base">check</span>
+                                Gas-optimized loops
+                            </li>
+                        </ul>
+                    </div>
+                    <!-- Feature 2 -->
+                    <div
+                        class="group relative bg-surface-dark border border-border-dark rounded-xl p-8 hover:border-primary/30 transition-all hover:shadow-[0_0_30px_-10px_rgba(199,255,46,0.2)]">
+                        <div
+                            class="size-14 rounded-lg bg-background-dark border border-border-dark flex items-center justify-center mb-6 text-primary group-hover:scale-110 transition-transform duration-300">
+                            <img src="assets/images/icons/verified.png" alt="Verified" class="size-8 object-contain" />
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">Granular Permissions</h3>
+                        <p class="text-gray-400 mb-6 leading-relaxed">Capability-based security model allows for
+                            object-level access control. Delegate specific actions without exposing your master key.</p>
+                        <ul class="space-y-2">
+                            <li class="flex items-center gap-2 text-sm text-gray-300">
+                                <span class="material-symbols-outlined text-primary text-base">check</span> Fine-grained
+                                ACLs
+                            </li>
+                            <li class="flex items-center gap-2 text-sm text-gray-300">
+                                <span class="material-symbols-outlined text-primary text-base">check</span> Multi-sig
+                                native
+                            </li>
+                        </ul>
+                    </div>
+                    <!-- Feature 3 -->
+                    <div
+                        class="group relative bg-surface-dark border border-border-dark rounded-xl p-8 hover:border-primary/30 transition-all hover:shadow-[0_0_30px_-10px_rgba(199,255,46,0.2)]">
+                        <div
+                            class="size-14 rounded-lg bg-background-dark border border-border-dark flex items-center justify-center mb-6 text-primary group-hover:scale-110 transition-transform duration-300">
+                            <span class="material-symbols-outlined text-3xl">badge</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">Axon Name Service (ANS)</h3>
+                        <p class="text-gray-400 mb-6 leading-relaxed">Identity management baked into the chain.
+                            Human-readable addresses for every account, contract, and agent.</p>
+                        <ul class="space-y-2">
+                            <li class="flex items-center gap-2 text-sm text-gray-300">
+                                <span class="material-symbols-outlined text-primary text-base">check</span> Subdomains
+                                for sub-agents
+                            </li>
+                            <li class="flex items-center gap-2 text-sm text-gray-300">
+                                <span class="material-symbols-outlined text-primary text-base">check</span> Metadata
+                                attachment
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- Module Overview Grid -->
+        <section class="py-20 border-y border-border-dark bg-surface-dark/30">
+            <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="mb-10">
+                    <h2 class="text-white text-2xl font-bold tracking-tight">Module Overview</h2>
+                    <p class="text-gray-500 mt-2">Extended functionality available via standard SDKs.</p>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <!-- Module Items -->
+                    <div
+                        class="bg-background-dark border border-border-dark p-4 rounded-lg flex items-center gap-3 hover:border-primary/40 transition-colors cursor-default">
+                        <span class="material-symbols-outlined text-primary">account_balance</span>
+                        <span class="text-white font-medium">Bank</span>
+                    </div>
+                    <div
+                        class="bg-background-dark border border-border-dark p-4 rounded-lg flex items-center gap-3 hover:border-primary/40 transition-colors cursor-default">
+                        <img src="assets/images/icons/lock.png" alt="Lock" class="w-6 h-6 object-contain" />
+                        <span class="text-white font-medium">Staking</span>
+                    </div>
+                    <div
+                        class="bg-background-dark border border-border-dark p-4 rounded-lg flex items-center gap-3 hover:border-primary/40 transition-colors cursor-default">
+                        <span class="material-symbols-outlined text-primary">how_to_vote</span>
+                        <span class="text-white font-medium">Governance</span>
+                    </div>
+                    <div
+                        class="bg-background-dark border border-border-dark p-4 rounded-lg flex items-center gap-3 hover:border-primary/40 transition-colors cursor-default">
+                        <span class="material-symbols-outlined text-primary">code_blocks</span>
+                        <span class="text-white font-medium">CosmWasm</span>
+                    </div>
+                    <div
+                        class="bg-background-dark border border-border-dark p-4 rounded-lg flex items-center gap-3 hover:border-primary/40 transition-colors cursor-default">
+                        <span class="material-symbols-outlined text-primary">language</span>
+                        <span class="text-white font-medium">IBC</span>
+                    </div>
+                    <div
+                        class="bg-background-dark border border-border-dark p-4 rounded-lg flex items-center gap-3 hover:border-primary/40 transition-colors cursor-default">
+                        <span class="material-symbols-outlined text-primary">fingerprint</span>
+                        <span class="text-white font-medium">Auth</span>
+                    </div>
+                    <div
+                        class="bg-background-dark border border-border-dark p-4 rounded-lg flex items-center gap-3 hover:border-primary/40 transition-colors cursor-default">
+                        <span class="material-symbols-outlined text-primary">currency_exchange</span>
+                        <span class="text-white font-medium">Mint</span>
+                    </div>
+                    <div
+                        class="bg-background-dark border border-border-dark p-4 rounded-lg flex items-center gap-3 hover:border-primary/40 transition-colors cursor-default">
+                        <span class="material-symbols-outlined text-primary">upgrade</span>
+                        <span class="text-white font-medium">Upgrade</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Development Progress Section -->
+        <section class="py-20 bg-background-dark relative">
+            <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <div
+                        class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 mb-4">
+                        <span class="material-symbols-outlined text-primary text-sm">construction</span>
+                        <span class="text-primary text-xs font-bold uppercase tracking-wider">Development Status</span>
+                    </div>
+                    <h2 class="text-white text-3xl md:text-4xl font-black tracking-tight mb-4">Build Progress</h2>
+                    <p class="text-gray-400 max-w-2xl mx-auto">Transparent development roadmap showing what's live and
+                        what's coming next. We believe in honest communication with our community.</p>
+                </div>
+
+                <!-- Legend -->
+                <div class="flex flex-wrap justify-center gap-4 mb-12">
+                    <div class="flex items-center gap-2 px-4 py-2 bg-surface-dark border border-border-dark rounded-lg">
+                        <span class="text-green-500 text-xl">✅</span>
+                        <span class="text-sm text-gray-300 font-medium">Live & Functional</span>
+                    </div>
+                    <div class="flex items-center gap-2 px-4 py-2 bg-surface-dark border border-border-dark rounded-lg">
+                        <span class="text-gray-500 text-xl">📋</span>
+                        <span class="text-sm text-gray-300 font-medium">Planned / In Development</span>
+                    </div>
+                </div>
+
+                <!-- Phase 1: Foundation -->
+                <div class="mb-12">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="h-px flex-1 bg-border-dark"></div>
+                        <h3 class="text-xl font-bold text-white">Phase 1: Foundation</h3>
+                        <div class="h-px flex-1 bg-border-dark"></div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Explorer - Live -->
+                        <a href="explorer.html"
+                            class="group bg-surface-dark border border-border-dark rounded-xl p-6 hover:border-green-500/30 transition-all hover:shadow-[0_0_20px_-5px_rgba(34,197,94,0.3)]">
+                            <div class="flex items-start justify-between mb-3">
+                                <span class="text-green-500 text-2xl">✅</span>
+                                <span
+                                    class="px-2 py-1 bg-green-500/10 border border-green-500/20 rounded text-xs font-bold text-green-500">LIVE</span>
+                            </div>
+                            <h4 class="text-white font-bold mb-2 group-hover:text-green-400 transition-colors">
+                                Blockchain Explorer</h4>
+                            <p class="text-gray-400 text-sm">Real-time block, transaction, and validator tracking</p>
+                        </a>
+
+                        <!-- Faucet - Live -->
+                        <a href="faucet.html"
+                            class="group bg-surface-dark border border-border-dark rounded-xl p-6 hover:border-green-500/30 transition-all hover:shadow-[0_0_20px_-5px_rgba(34,197,94,0.3)]">
+                            <div class="flex items-start justify-between mb-3">
+                                <span class="text-green-500 text-2xl">✅</span>
+                                <span
+                                    class="px-2 py-1 bg-green-500/10 border border-green-500/20 rounded text-xs font-bold text-green-500">LIVE</span>
+                            </div>
+                            <h4 class="text-white font-bold mb-2 group-hover:text-green-400 transition-colors">Testnet
+                                Faucet</h4>
+                            <p class="text-gray-400 text-sm">Free testnet tokens for developers</p>
+                        </a>
+
+                        <!-- Wallet - Planned -->
+                        <div
+                            class="bg-surface-dark/50 border border-border-dark rounded-xl p-6 opacity-60 cursor-not-allowed">
+                            <div class="flex items-start justify-between mb-3">
+                                <span class="text-gray-500 text-2xl">📋</span>
+                                <span
+                                    class="px-2 py-1 bg-gray-700/50 border border-gray-700 rounded text-xs font-bold text-gray-500">PLANNED</span>
+                            </div>
+                            <h4 class="text-gray-300 font-bold mb-2">Browser Wallet Extension</h4>
+                            <p class="text-gray-500 text-sm">Chrome/Firefox extension with HD wallet support</p>
+                        </div>
+
+                        <!-- Staking - Live -->
+                        <a href="staking.html"
+                            class="group bg-surface-dark border border-border-dark rounded-xl p-6 hover:border-green-500/30 transition-all hover:shadow-[0_0_20px_-5px_rgba(34,197,94,0.3)]">
+                            <div class="flex items-start justify-between mb-3">
+                                <span class="text-green-500 text-2xl">✅</span>
+                                <span
+                                    class="px-2 py-1 bg-green-500/10 border border-green-500/20 rounded text-xs font-bold text-green-500">LIVE</span>
+                            </div>
+                            <h4 class="text-white font-bold mb-2 group-hover:text-green-400 transition-colors">Staking
+                                Dashboard</h4>
+                            <p class="text-gray-400 text-sm">Delegate to validators and earn rewards</p>
+                        </a>
+
+                        <!-- Governance - Planned -->
+                        <div
+                            class="bg-surface-dark/50 border border-border-dark rounded-xl p-6 opacity-60 cursor-not-allowed">
+                            <div class="flex items-start justify-between mb-3">
+                                <span class="text-gray-500 text-2xl">📋</span>
+                                <span
+                                    class="px-2 py-1 bg-gray-700/50 border border-gray-700 rounded text-xs font-bold text-gray-500">PLANNED</span>
+                            </div>
+                            <h4 class="text-gray-300 font-bold mb-2">Governance Portal</h4>
+                            <p class="text-gray-500 text-sm">On-chain voting and proposal system</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 2: DeFi Core -->
+                <div class="mb-12">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="h-px flex-1 bg-border-dark"></div>
+                        <h3 class="text-xl font-bold text-white">Phase 2: DeFi Core</h3>
+                        <div class="h-px flex-1 bg-border-dark"></div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- DEX - Live -->
+                        <a href="dex.html"
+                            class="group bg-surface-dark border border-border-dark rounded-xl p-6 hover:border-green-500/30 transition-all hover:shadow-[0_0_20px_-5px_rgba(34,197,94,0.3)]">
+                            <div class="flex items-start justify-between mb-3">
+                                <span class="text-green-500 text-2xl">✅</span>
+                                <span
+                                    class="px-2 py-1 bg-green-500/10 border border-green-500/20 rounded text-xs font-bold text-green-500">LIVE</span>
+                            </div>
+                            <h4 class="text-white font-bold mb-2 group-hover:text-green-400 transition-colors">
+                                Decentralized Exchange</h4>
+                            <p class="text-gray-400 text-sm">AMM-based spot trading with liquidity pools</p>
+                        </a>
+
+                        <!-- IBC Bridge - Planned -->
+                        <div
+                            class="bg-surface-dark/50 border border-border-dark rounded-xl p-6 opacity-60 cursor-not-allowed">
+                            <div class="flex items-start justify-between mb-3">
+                                <span class="text-gray-500 text-2xl">📋</span>
+                                <span
+                                    class="px-2 py-1 bg-gray-700/50 border border-gray-700 rounded text-xs font-bold text-gray-500">PLANNED</span>
+                            </div>
+                            <h4 class="text-gray-300 font-bold mb-2">IBC Bridge</h4>
+                            <p class="text-gray-500 text-sm">Cross-chain asset transfers to 50+ networks</p>
+                        </div>
+
+                        <!-- NFT Marketplace - Planned -->
+                        <div
+                            class="bg-surface-dark/50 border border-border-dark rounded-xl p-6 opacity-60 cursor-not-allowed">
+                            <div class="flex items-start justify-between mb-3">
+                                <span class="text-gray-500 text-2xl">📋</span>
+                                <span
+                                    class="px-2 py-1 bg-gray-700/50 border border-gray-700 rounded text-xs font-bold text-gray-500">PLANNED</span>
+                            </div>
+                            <h4 class="text-gray-300 font-bold mb-2">NFT Marketplace</h4>
+                            <p class="text-gray-500 text-sm">Create, trade, and auction digital assets</p>
+                        </div>
+
+                        <!-- ANS - Planned -->
+                        <div
+                            class="bg-surface-dark/50 border border-border-dark rounded-xl p-6 opacity-60 cursor-not-allowed">
+                            <div class="flex items-start justify-between mb-3">
+                                <span class="text-gray-500 text-2xl">📋</span>
+                                <span
+                                    class="px-2 py-1 bg-gray-700/50 border border-gray-700 rounded text-xs font-bold text-gray-500">PLANNED</span>
+                            </div>
+                            <h4 class="text-gray-300 font-bold mb-2">Name Service (ANS)</h4>
+                            <p class="text-gray-500 text-sm">Human-readable .axon domain names</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 3: Advanced DeFi -->
+                <div class="mb-12">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="h-px flex-1 bg-border-dark"></div>
+                        <h3 class="text-xl font-bold text-white">Phase 3: Advanced DeFi</h3>
+                        <div class="h-px flex-1 bg-border-dark"></div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Launchpad - Planned -->
+                        <div
+                            class="bg-surface-dark/50 border border-border-dark rounded-xl p-6 opacity-60 cursor-not-allowed">
+                            <div class="flex items-start justify-between mb-3">
+                                <span class="text-gray-500 text-2xl">📋</span>
+                                <span
+                                    class="px-2 py-1 bg-gray-700/50 border border-gray-700 rounded text-xs font-bold text-gray-500">PLANNED</span>
+                            </div>
+                            <h4 class="text-gray-300 font-bold mb-2">Launchpad</h4>
+                            <p class="text-gray-500 text-sm">IDO platform for new token launches</p>
+                        </div>
+
+                        <!-- Lending - Planned -->
+                        <div
+                            class="bg-surface-dark/50 border border-border-dark rounded-xl p-6 opacity-60 cursor-not-allowed">
+                            <div class="flex items-start justify-between mb-3">
+                                <span class="text-gray-500 text-2xl">📋</span>
+                                <span
+                                    class="px-2 py-1 bg-gray-700/50 border border-gray-700 rounded text-xs font-bold text-gray-500">PLANNED</span>
+                            </div>
+                            <h4 class="text-gray-300 font-bold mb-2">Lending Protocol</h4>
+                            <p class="text-gray-500 text-sm">Collateralized borrowing and lending</p>
+                        </div>
+
+                        <!-- Perpetuals - Planned -->
+                        <div
+                            class="bg-surface-dark/50 border border-border-dark rounded-xl p-6 opacity-60 cursor-not-allowed">
+                            <div class="flex items-start justify-between mb-3">
+                                <span class="text-gray-500 text-2xl">📋</span>
+                                <span
+                                    class="px-2 py-1 bg-gray-700/50 border border-gray-700 rounded text-xs font-bold text-gray-500">PLANNED</span>
+                            </div>
+                            <h4 class="text-gray-300 font-bold mb-2">Perpetual DEX</h4>
+                            <p class="text-gray-500 text-sm">Leveraged futures trading up to 50x</p>
+                        </div>
+
+                        <!-- Agent Marketplace - Planned (Flagship) -->
+                        <!-- Agent Marketplace - Live (Flagship) -->
+                        <div
+                            class="bg-surface-dark border-2 border-primary/20 rounded-xl p-6 hover:shadow-[0_0_30px_rgba(199,255,46,0.3)] transition-all group relative overflow-hidden">
+                            <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary to-green-400">
+                            </div>
+                            <a href="agents.html" class="block h-full">
+                                <div class="flex items-start justify-between mb-3">
+                                    <span class="text-green-500 text-2xl">✅</span>
+                                    <div class="flex gap-2">
+                                        <span
+                                            class="px-2 py-1 bg-primary/10 border border-primary/20 rounded text-xs font-bold text-primary">FLAGSHIP</span>
+                                        <span
+                                            class="px-2 py-1 bg-green-500/10 border border-green-500/20 rounded text-xs font-bold text-green-500">LIVE</span>
+                                    </div>
+                                </div>
+                                <h4
+                                    class="text-white font-bold mb-2 flex items-center gap-2 group-hover:text-primary transition-colors">
+                                    Agent Marketplace
+                                    <span class="material-symbols-outlined text-primary text-lg">star</span>
+                                </h4>
+                                <p class="text-gray-400 text-sm">Deploy autonomous hybrid agents with OpenClaw</p>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 4: Ecosystem Growth -->
+                <div>
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="h-px flex-1 bg-border-dark"></div>
+                        <h3 class="text-xl font-bold text-white">Phase 4: Ecosystem Growth</h3>
+                        <div class="h-px flex-1 bg-border-dark"></div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Analytics Dashboard - Live -->
+                        <a href="dashboard.html"
+                            class="group bg-surface-dark border border-border-dark rounded-xl p-6 hover:border-green-500/30 transition-all hover:shadow-[0_0_20px_-5px_rgba(34,197,94,0.3)]">
+                            <div class="flex items-start justify-between mb-3">
+                                <span class="text-green-500 text-2xl">✅</span>
+                                <span
+                                    class="px-2 py-1 bg-green-500/10 border border-green-500/20 rounded text-xs font-bold text-green-500">LIVE</span>
+                            </div>
+                            <h4 class="text-white font-bold mb-2 group-hover:text-green-400 transition-colors">Analytics
+                                Dashboard</h4>
+                            <p class="text-gray-400 text-sm">Real-time network metrics and insights</p>
+                        </a>
+
+                        <!-- Developer Tools - Planned -->
+                        <div
+                            class="bg-surface-dark/50 border border-border-dark rounded-xl p-6 opacity-60 cursor-not-allowed">
+                            <div class="flex items-start justify-between mb-3">
+                                <span class="text-gray-500 text-2xl">📋</span>
+                                <span
+                                    class="px-2 py-1 bg-gray-700/50 border border-gray-700 rounded text-xs font-bold text-gray-500">PLANNED</span>
+                            </div>
+                            <h4 class="text-gray-300 font-bold mb-2">Developer Tools</h4>
+                            <p class="text-gray-500 text-sm">CosmWasm IDE and testing framework</p>
+                        </div>
+
+                        <!-- Mobile App - Planned -->
+                        <div
+                            class="bg-surface-dark/50 border border-border-dark rounded-xl p-6 opacity-60 cursor-not-allowed">
+                            <div class="flex items-start justify-between mb-3">
+                                <span class="text-gray-500 text-2xl">📋</span>
+                                <span
+                                    class="px-2 py-1 bg-gray-700/50 border border-gray-700 rounded text-xs font-bold text-gray-500">PLANNED</span>
+                            </div>
+                            <h4 class="text-gray-300 font-bold mb-2">Mobile App</h4>
+                            <p class="text-gray-500 text-sm">iOS & Android wallet with biometric auth</p>
+                        </div>
+
+                        <!-- Options DEX - Planned -->
+                        <div
+                            class="bg-surface-dark/50 border border-border-dark rounded-xl p-6 opacity-60 cursor-not-allowed">
+                            <div class="flex items-start justify-between mb-3">
+                                <span class="text-gray-500 text-2xl">📋</span>
+                                <span
+                                    class="px-2 py-1 bg-gray-700/50 border border-gray-700 rounded text-xs font-bold text-gray-500">PLANNED</span>
+                            </div>
+                            <h4 class="text-gray-300 font-bold mb-2">Options DEX</h4>
+                            <p class="text-gray-500 text-sm">Decentralized options trading platform</p>
+                        </div>
+
+                        <!-- Insurance - Planned -->
+                        <div
+                            class="bg-surface-dark/50 border border-border-dark rounded-xl p-6 opacity-60 cursor-not-allowed">
+                            <div class="flex items-start justify-between mb-3">
+                                <span class="text-gray-500 text-2xl">📋</span>
+                                <span
+                                    class="px-2 py-1 bg-gray-700/50 border border-gray-700 rounded text-xs font-bold text-gray-500">PLANNED</span>
+                            </div>
+                            <h4 class="text-gray-300 font-bold mb-2">Insurance Protocol</h4>
+                            <p class="text-gray-500 text-sm">Coverage for smart contract risks</p>
+                        </div>
+
+                        <!-- Docs - Live -->
+                        <a href="docs.html"
+                            class="group bg-surface-dark border border-border-dark rounded-xl p-6 hover:border-green-500/30 transition-all hover:shadow-[0_0_20px_-5px_rgba(34,197,94,0.3)]">
+                            <div class="flex items-start justify-between mb-3">
+                                <span class="text-green-500 text-2xl">✅</span>
+                                <span
+                                    class="px-2 py-1 bg-green-500/10 border border-green-500/20 rounded text-xs font-bold text-green-500">LIVE</span>
+                            </div>
+                            <h4 class="text-white font-bold mb-2 group-hover:text-green-400 transition-colors">
+                                Documentation</h4>
+                            <p class="text-gray-400 text-sm">Complete technical docs and guides</p>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Community Message -->
+                <div class="mt-12 bg-surface-dark border border-primary/20 rounded-xl p-6 text-center">
+                    <p class="text-gray-300 mb-3">
+                        <span class="text-primary font-bold">We're building in public.</span> Join our community to
+                        follow development progress and provide feedback.
+                    </p>
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <a href="#"
+                            class="inline-flex items-center gap-2 px-4 py-2 bg-background-dark border border-border-dark hover:border-primary rounded-lg text-sm font-medium text-white hover:text-primary transition-colors">
+                            <span class="material-symbols-outlined text-lg">forum</span>
+                            Discord
+                        </a>
+                        <a href="#"
+                            class="inline-flex items-center gap-2 px-4 py-2 bg-background-dark border border-border-dark hover:border-primary rounded-lg text-sm font-medium text-white hover:text-primary transition-colors">
+                            <span class="material-symbols-outlined text-lg">tag</span>
+                            Twitter
+                        </a>
+                        <a href="#"
+                            class="inline-flex items-center gap-2 px-4 py-2 bg-background-dark border border-border-dark hover:border-primary rounded-lg text-sm font-medium text-white hover:text-primary transition-colors">
+                            <span class="material-symbols-outlined text-lg">code</span>
+                            GitHub
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Onboarding Section -->
+        <section class="py-20 bg-background-dark">
+            <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h2 class="text-white text-3xl md:text-4xl font-black tracking-tight mb-4">Start Building on AxonL1
+                    </h2>
+                    <p class="text-gray-400">Go from zero to deployed agent in less than 5 minutes.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
+                    <!-- Connector Line (Desktop) -->
+                    <div class="hidden md:block absolute top-12 left-[16%] right-[16%] h-[2px] bg-border-dark -z-10">
+                    </div>
+                    <!-- Step 1 -->
+                    <div class="flex flex-col items-center text-center">
+                        <div
+                            class="size-24 rounded-2xl bg-surface-dark border border-border-dark flex items-center justify-center mb-6 shadow-lg relative">
+                            <div
+                                class="absolute -top-3 -right-3 size-8 rounded-full bg-primary text-background-dark font-bold flex items-center justify-center border-4 border-background-dark">
+                                1</div>
+                            <span class="material-symbols-outlined text-4xl text-white">terminal</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">Install CLI</h3>
+                        <p class="text-gray-400 text-sm max-w-xs">Download the Axon binary and set up your local
+                            environment.</p>
+                        <div class="mt-4 bg-black/50 p-2 rounded border border-white/10 w-full max-w-[240px]">
+                            <code class="text-xs text-primary font-mono">curl -sL axon.sh | bash</code>
+                        </div>
+                    </div>
+                    <!-- Step 2 -->
+                    <div class="flex flex-col items-center text-center">
+                        <div
+                            class="size-24 rounded-2xl bg-surface-dark border border-border-dark flex items-center justify-center mb-6 shadow-lg relative">
+                            <div
+                                class="absolute -top-3 -right-3 size-8 rounded-full bg-primary text-background-dark font-bold flex items-center justify-center border-4 border-background-dark">
+                                2</div>
+                            <span class="material-symbols-outlined text-4xl text-white">water_drop</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">Fund Wallet</h3>
+                        <p class="text-gray-400 text-sm max-w-xs">Create your wallet and request AXN testnet tokens from
+                            the faucet.</p>
+                        <a href="faucet.html"
+                            class="mt-4 text-xs font-bold text-primary hover:text-white transition-colors">Go to Faucet
+                            →</a>
+                    </div>
+                    <!-- Step 3 -->
+                    <div class="flex flex-col items-center text-center">
+                        <div
+                            class="size-24 rounded-2xl bg-surface-dark border border-border-dark flex items-center justify-center mb-6 shadow-lg relative">
+                            <div
+                                class="absolute -top-3 -right-3 size-8 rounded-full bg-primary text-background-dark font-bold flex items-center justify-center border-4 border-background-dark">
+                                3</div>
+                            <span class="material-symbols-outlined text-4xl text-white">rocket_launch</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">Deploy Agent</h3>
+                        <p class="text-gray-400 text-sm max-w-xs">Upload your CosmWasm contract and instantiate your
+                            first autonomous agent.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Live Network Statistics Dashboard -->
+        <section class="py-20 bg-gradient-to-b from-background-dark to-surface-dark/50 border-y border-border-dark">
+            <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <div
+                        class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 mb-4">
+                        <span class="size-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span class="text-emerald-400 text-xs font-bold uppercase tracking-wider">Live Network
+                            Stats</span>
+                    </div>
+                    <h2 class="text-white text-3xl md:text-4xl font-black tracking-tight mb-4">Real-Time Performance
+                    </h2>
+                    <p class="text-gray-400 max-w-2xl mx-auto">Monitor AxonL1 network activity and performance metrics
+                        in real-time</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Stat Card 1 -->
+                    <div
+                        class="bg-surface-dark border border-border-dark rounded-xl p-6 hover:border-primary/30 transition-all group">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="p-3 rounded-lg bg-primary/10">
+                                <img src="assets/images/icons/speed.png" alt="Speed" class="size-6 object-contain" />
+                            </div>
+                            <span class="text-xs font-bold text-emerald-400 flex items-center gap-1">
+                                <span class="material-symbols-outlined text-sm">trending_up</span>
+                                Live
+                            </span>
+                        </div>
+                        <div class="text-3xl font-bold text-white font-mono mb-1">2,847</div>
+                        <div class="text-sm text-gray-400">Transactions/sec</div>
+                        <div class="mt-4 h-1 bg-border-dark rounded-full overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-primary to-emerald-500 w-3/4 rounded-full"></div>
+                        </div>
+                    </div>
+
+                    <!-- Stat Card 2 -->
+                    <div
+                        class="bg-surface-dark border border-border-dark rounded-xl p-6 hover:border-primary/30 transition-all group">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="p-3 rounded-lg bg-blue-500/10">
+                                <span class="material-symbols-outlined text-blue-400 text-2xl">layers</span>
+                            </div>
+                            <span class="text-xs font-bold text-blue-400">+124 today</span>
+                        </div>
+                        <div class="text-3xl font-bold text-white font-mono mb-1">1.2M</div>
+                        <div class="text-sm text-gray-400">Block Height</div>
+                    </div>
+
+                    <!-- Stat Card 3 -->
+                    <div
+                        class="bg-surface-dark border border-border-dark rounded-xl p-6 hover:border-primary/30 transition-all group">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="p-3 rounded-lg bg-purple-500/10">
+                                <span class="material-symbols-outlined text-purple-400 text-2xl">smart_toy</span>
+                            </div>
+                            <span class="text-xs font-bold text-purple-400">+12 this week</span>
+                        </div>
+                        <div class="text-3xl font-bold text-white font-mono mb-1">243</div>
+                        <div class="text-sm text-gray-400">Active Agents</div>
+                    </div>
+
+                    <!-- Stat Card 4 -->
+                    <div
+                        class="bg-surface-dark border border-border-dark rounded-xl p-6 hover:border-primary/30 transition-all group">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="p-3 rounded-lg bg-orange-500/10">
+                                <span class="material-symbols-outlined text-orange-400 text-2xl">dns</span>
+                            </div>
+                            <span class="text-xs font-bold text-emerald-400">99.97% uptime</span>
+                        </div>
+                        <div class="text-3xl font-bold text-white font-mono mb-1">64</div>
+                        <div class="text-sm text-gray-400">Validators</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Use Cases Section -->
+        <section class="py-20 bg-background-dark">
+            <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-white text-3xl md:text-4xl font-black tracking-tight mb-4">Real-World Use Cases</h2>
+                    <p class="text-gray-400 max-w-2xl mx-auto">Discover what you can build with AxonL1's agent-native
+                        infrastructure</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Use Case 1 -->
+                    <div
+                        class="group bg-surface-dark border border-border-dark rounded-xl p-6 hover:border-primary/30 transition-all hover:shadow-[0_0_30px_-10px_rgba(199,255,46,0.2)]">
+                        <div
+                            class="size-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                            <img src="assets/images/icons/swap.png" alt="DeFi" class="size-8 object-contain" />
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">DeFi Automation</h3>
+                        <p class="text-gray-400 mb-4 leading-relaxed">Auto-compounding yields, rebalancing portfolios,
+                            and executing complex DeFi strategies without manual intervention.</p>
+                        <ul class="space-y-2 text-sm text-gray-300">
+                            <li class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary text-base">check_circle</span>
+                                Yield optimization
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <img src="assets/images/icons/check_circle.png" alt="Check"
+                                    class="w-4 h-4 object-contain" />
+                                Auto-rebalancing
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Use Case 2 -->
+                    <div
+                        class="group bg-surface-dark border border-border-dark rounded-xl p-6 hover:border-primary/30 transition-all hover:shadow-[0_0_30px_-10px_rgba(199,255,46,0.2)]">
+                        <div
+                            class="size-12 rounded-lg bg-blue-500/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                            <span class="material-symbols-outlined text-blue-400 text-2xl">how_to_vote</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">DAO Governance</h3>
+                        <p class="text-gray-400 mb-4 leading-relaxed">Automate proposal execution, treasury management,
+                            and multi-sig operations with programmable governance agents.</p>
+                        <ul class="space-y-2 text-sm text-gray-300">
+                            <li class="flex items-center gap-2">
+                                <img src="assets/images/icons/check_circle.png" alt="Check"
+                                    class="w-4 h-4 object-contain" />
+                                Auto-execution
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <img src="assets/images/icons/check_circle.png" alt="Check"
+                                    class="w-4 h-4 object-contain" />
+                                Treasury operations
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Use Case 3 -->
+                    <div
+                        class="group bg-surface-dark border border-border-dark rounded-xl p-6 hover:border-primary/30 transition-all hover:shadow-[0_0_30px_-10px_rgba(199,255,46,0.2)]">
+                        <div
+                            class="size-12 rounded-lg bg-purple-500/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                            <span class="material-symbols-outlined text-purple-400 text-2xl">payments</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">Recurring Payments</h3>
+                        <p class="text-gray-400 mb-4 leading-relaxed">Set up subscriptions, salaries, and scheduled
+                            transfers that execute automatically on a predefined schedule.</p>
+                        <ul class="space-y-2 text-sm text-gray-300">
+                            <li class="flex items-center gap-2">
+                                <img src="assets/images/icons/check_circle.png" alt="Check"
+                                    class="w-4 h-4 object-contain" />
+                                Salary distribution
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <img src="assets/images/icons/check_circle.png" alt="Check"
+                                    class="w-4 h-4 object-contain" />
+                                Subscription billing
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Use Case 4 -->
+                    <div
+                        class="group bg-surface-dark border border-border-dark rounded-xl p-6 hover:border-primary/30 transition-all hover:shadow-[0_0_30px_-10px_rgba(199,255,46,0.2)]">
+                        <div
+                            class="size-12 rounded-lg bg-emerald-500/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                            <span class="material-symbols-outlined text-emerald-400 text-2xl">trending_up</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">Trading Bots</h3>
+                        <p class="text-gray-400 mb-4 leading-relaxed">Build sophisticated trading agents with
+                            market-making, arbitrage, and algorithmic trading strategies.</p>
+                        <ul class="space-y-2 text-sm text-gray-300">
+                            <li class="flex items-center gap-2">
+                                <img src="assets/images/icons/check_circle.png" alt="Check"
+                                    class="w-4 h-4 object-contain" />
+                                Market making
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <img src="assets/images/icons/check_circle.png" alt="Check"
+                                    class="w-4 h-4 object-contain" />
+                                Arbitrage execution
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Use Case 5 -->
+                    <div
+                        class="group bg-surface-dark border border-border-dark rounded-xl p-6 hover:border-primary/30 transition-all hover:shadow-[0_0_30px_-10px_rgba(199,255,46,0.2)]">
+                        <div
+                            class="size-12 rounded-lg bg-orange-500/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                            <span class="material-symbols-outlined text-orange-400 text-2xl">lock_clock</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">Token Vesting</h3>
+                        <p class="text-gray-400 mb-4 leading-relaxed">Implement time-locked token releases and vesting
+                            schedules secured by on-chain automation.</p>
+                        <ul class="space-y-2 text-sm text-gray-300">
+                            <li class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary text-base">check_circle</span>
+                                Linear vesting
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary text-base">check_circle</span>
+                                Cliff periods
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Use Case 6 -->
+                    <div
+                        class="group bg-surface-dark border border-border-dark rounded-xl p-6 hover:border-primary/30 transition-all hover:shadow-[0_0_30px_-10px_rgba(199,255,46,0.2)]">
+                        <div
+                            class="size-12 rounded-lg bg-pink-500/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                            <span class="material-symbols-outlined text-pink-400 text-2xl">notifications_active</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">Event Monitoring</h3>
+                        <p class="text-gray-400 mb-4 leading-relaxed">Set up agents to monitor on-chain events and
+                            trigger automated responses or notifications.</p>
+                        <ul class="space-y-2 text-sm text-gray-300">
+                            <li class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary text-base">check_circle</span>
+                                Price alerts
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary text-base">check_circle</span>
+                                Governance updates
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Roadmap Section - Modern Card Design -->
+        <section class="py-20 bg-surface-dark/30 border-y border-border-dark">
+            <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h2 class="text-white text-3xl md:text-4xl font-black tracking-tight mb-4">Product Roadmap</h2>
+                    <p class="text-gray-400 max-w-2xl mx-auto">Our journey from testnet to mainnet and beyond</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Q1 2026 Card -->
+                    <div
+                        class="group bg-surface-dark border-2 border-primary/50 rounded-2xl p-8 hover:border-primary transition-all hover:shadow-[0_0_40px_-10px_rgba(199,255,46,0.3)] relative overflow-hidden">
+                        <!-- Glow Effect -->
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-3xl"></div>
+
+                        <!-- Header -->
+                        <div class="relative z-10 mb-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div
+                                    class="inline-flex items-center gap-3 px-4 py-2 rounded-xl bg-primary/20 border border-primary">
+                                    <span class="material-symbols-outlined text-primary text-xl">event_available</span>
+                                    <span class="text-primary font-bold text-lg">Q1 2026</span>
+                                </div>
+                                <div
+                                    class="flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30">
+                                    <span class="size-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                                    <span class="text-emerald-400 text-xs font-bold uppercase">Completed</span>
+                                </div>
+                            </div>
+                            <h3 class="text-2xl font-black text-white mb-2">Testnet Launch</h3>
+                            <p class="text-gray-400 text-sm leading-relaxed">Successfully deployed testnet with core
+                                modules including Scheduler, Agent Registry, and ANS.</p>
+                        </div>
+
+                        <!-- Checklist -->
+                        <div class="relative z-10 space-y-3">
+                            <div class="flex items-start gap-3 group/item">
+                                <div class="mt-0.5 flex-shrink-0">
+                                    <div
+                                        class="size-5 rounded border-2 border-primary bg-primary flex items-center justify-center">
+                                        <span
+                                            class="material-symbols-outlined text-background-dark text-sm">check</span>
+                                    </div>
+                                </div>
+                                <span class="text-gray-300 text-sm flex-1">Native task scheduler implementation</span>
+                            </div>
+                            <div class="flex items-start gap-3 group/item">
+                                <div class="mt-0.5 flex-shrink-0">
+                                    <div
+                                        class="size-5 rounded border-2 border-primary bg-primary flex items-center justify-center">
+                                        <span
+                                            class="material-symbols-outlined text-background-dark text-sm">check</span>
+                                    </div>
+                                </div>
+                                <span class="text-gray-300 text-sm flex-1">Agent registration system deployed</span>
+                            </div>
+                            <div class="flex items-start gap-3 group/item">
+                                <div class="mt-0.5 flex-shrink-0">
+                                    <div
+                                        class="size-5 rounded border-2 border-primary bg-primary flex items-center justify-center">
+                                        <span
+                                            class="material-symbols-outlined text-background-dark text-sm">check</span>
+                                    </div>
+                                </div>
+                                <span class="text-gray-300 text-sm flex-1">Axon Name Service (ANS) live</span>
+                            </div>
+                            <div class="flex items-start gap-3 group/item">
+                                <div class="mt-0.5 flex-shrink-0">
+                                    <div
+                                        class="size-5 rounded border-2 border-primary bg-primary flex items-center justify-center">
+                                        <span
+                                            class="material-symbols-outlined text-background-dark text-sm">check</span>
+                                    </div>
+                                </div>
+                                <span class="text-gray-300 text-sm flex-1">Permission framework activated</span>
+                            </div>
+                            <div class="flex items-start gap-3 group/item">
+                                <div class="mt-0.5 flex-shrink-0">
+                                    <div
+                                        class="size-5 rounded border-2 border-primary bg-primary flex items-center justify-center">
+                                        <span
+                                            class="material-symbols-outlined text-background-dark text-sm">check</span>
+                                    </div>
+                                </div>
+                                <span class="text-gray-300 text-sm flex-1">Block Explorer & Faucet launched</span>
+                            </div>
+                        </div>
+
+                        <!-- Progress Bar -->
+                        <div class="relative z-10 mt-6 pt-6 border-t border-border-dark">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-bold text-gray-400 uppercase">Progress</span>
+                                <span class="text-sm font-bold text-primary">100%</span>
+                            </div>
+                            <div class="h-2 bg-border-dark rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-primary to-emerald-500 rounded-full w-full">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Q2 2026 Card -->
+                    <div
+                        class="group bg-surface-dark border-2 border-blue-500/30 rounded-2xl p-8 hover:border-blue-500/50 transition-all hover:shadow-[0_0_40px_-10px_rgba(59,130,246,0.3)] relative overflow-hidden">
+                        <!-- Glow Effect -->
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 rounded-full blur-3xl"></div>
+
+                        <!-- Header -->
+                        <div class="relative z-10 mb-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div
+                                    class="inline-flex items-center gap-3 px-4 py-2 rounded-xl bg-blue-500/20 border border-blue-500/30">
+                                    <span class="material-symbols-outlined text-blue-400 text-xl">schedule</span>
+                                    <span class="text-blue-400 font-bold text-lg">Q2 2026</span>
+                                </div>
+                                <div
+                                    class="flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-500/30">
+                                    <span class="size-2 rounded-full bg-blue-500 animate-pulse"></span>
+                                    <span class="text-blue-400 text-xs font-bold uppercase">In Progress</span>
+                                </div>
+                            </div>
+                            <h3 class="text-2xl font-black text-white mb-2">Enhanced Features</h3>
+                            <p class="text-gray-400 text-sm leading-relaxed">Expanding capabilities with advanced
+                                automation and developer tools for better integration.</p>
+                        </div>
+
+                        <!-- Checklist -->
+                        <div class="relative z-10 space-y-3">
+                            <div class="flex items-start gap-3 group/item">
+                                <div class="mt-0.5 flex-shrink-0">
+                                    <div
+                                        class="size-5 rounded border-2 border-blue-400 bg-blue-400 flex items-center justify-center">
+                                        <span
+                                            class="material-symbols-outlined text-background-dark text-sm">check</span>
+                                    </div>
+                                </div>
+                                <span class="text-gray-300 text-sm flex-1">Event-based trigger system</span>
+                            </div>
+                            <div class="flex items-start gap-3 group/item">
+                                <div class="mt-0.5 flex-shrink-0">
+                                    <div class="size-5 rounded border-2 border-gray-600 bg-transparent"></div>
+                                </div>
+                                <span class="text-gray-400 text-sm flex-1">Enhanced SDK & CLI tools v2.0</span>
+                            </div>
+                            <div class="flex items-start gap-3 group/item">
+                                <div class="mt-0.5 flex-shrink-0">
+                                    <div class="size-5 rounded border-2 border-gray-600 bg-transparent"></div>
+                                </div>
+                                <span class="text-gray-400 text-sm flex-1">Agent marketplace beta</span>
+                            </div>
+                            <div class="flex items-start gap-3 group/item">
+                                <div class="mt-0.5 flex-shrink-0">
+                                    <div class="size-5 rounded border-2 border-gray-600 bg-transparent"></div>
+                                </div>
+                                <span class="text-gray-400 text-sm flex-1">Cross-chain IBC integrations</span>
+                            </div>
+                            <div class="flex items-start gap-3 group/item">
+                                <div class="mt-0.5 flex-shrink-0">
+                                    <div class="size-5 rounded border-2 border-gray-600 bg-transparent"></div>
+                                </div>
+                                <span class="text-gray-400 text-sm flex-1">Developer documentation v2</span>
+                            </div>
+                        </div>
+
+                        <!-- Progress Bar -->
+                        <div class="relative z-10 mt-6 pt-6 border-t border-border-dark">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-bold text-gray-400 uppercase">Progress</span>
+                                <span class="text-sm font-bold text-blue-400">20%</span>
+                            </div>
+                            <div class="h-2 bg-border-dark rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-blue-500 to-cyan-500 rounded-full w-1/5"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Q3 2026 Card -->
+                    <div
+                        class="group bg-surface-dark border-2 border-purple-500/30 rounded-2xl p-8 hover:border-purple-500/50 transition-all hover:shadow-[0_0_40px_-10px_rgba(168,85,247,0.3)] relative overflow-hidden">
+                        <!-- Glow Effect -->
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-purple-500/10 rounded-full blur-3xl"></div>
+
+                        <!-- Header -->
+                        <div class="relative z-10 mb-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div
+                                    class="inline-flex items-center gap-3 px-4 py-2 rounded-xl bg-purple-500/20 border border-purple-500/30">
+                                    <span class="material-symbols-outlined text-purple-400 text-xl">security</span>
+                                    <span class="text-purple-400 font-bold text-lg">Q3 2026</span>
+                                </div>
+                                <div
+                                    class="flex items-center gap-2 px-3 py-1 rounded-full bg-gray-700/50 border border-gray-600">
+                                    <span class="material-symbols-outlined text-gray-400 text-xs">schedule</span>
+                                    <span class="text-gray-400 text-xs font-bold uppercase">Upcoming</span>
+                                </div>
+                            </div>
+                            <h3 class="text-2xl font-black text-white mb-2">Security Audits</h3>
+                            <p class="text-gray-400 text-sm leading-relaxed">Comprehensive security audits and stress
+                                testing to ensure mainnet readiness.</p>
+                        </div>
+
+                        <!-- Checklist -->
+                        <div class="relative z-10 space-y-3">
+                            <div class="flex items-start gap-3 group/item">
+                                <div class="mt-0.5 flex-shrink-0">
+                                    <div class="size-5 rounded border-2 border-gray-600 bg-transparent"></div>
+                                </div>
+                                <span class="text-gray-400 text-sm flex-1">Multi-firm security audits</span>
+                            </div>
+                            <div class="flex items-start gap-3 group/item">
+                                <div class="mt-0.5 flex-shrink-0">
+                                    <div class="size-5 rounded border-2 border-gray-600 bg-transparent"></div>
+                                </div>
+                                <span class="text-gray-400 text-sm flex-1">Public bug bounty program</span>
+                            </div>
+                            <div class="flex items-start gap-3 group/item">
+                                <div class="mt-0.5 flex-shrink-0">
+                                    <div class="size-5 rounded border-2 border-gray-600 bg-transparent"></div>
+                                </div>
+                                <span class="text-gray-400 text-sm flex-1">Network load testing & optimization</span>
+                            </div>
+                            <div class="flex items-start gap-3 group/item">
+                                <div class="mt-0.5 flex-shrink-0">
+                                    <div class="size-5 rounded border-2 border-gray-600 bg-transparent"></div>
+                                </div>
+                                <span class="text-gray-400 text-sm flex-1">Economic model validation</span>
+                            </div>
+                            <div class="flex items-start gap-3 group/item">
+                                <div class="mt-0.5 flex-shrink-0">
+                                    <div class="size-5 rounded border-2 border-gray-600 bg-transparent"></div>
+                                </div>
+                                <span class="text-gray-400 text-sm flex-1">Mainnet preparation & documentation</span>
+                            </div>
+                        </div>
+
+                        <!-- Progress Bar -->
+                        <div class="relative z-10 mt-6 pt-6 border-t border-border-dark">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-bold text-gray-400 uppercase">Progress</span>
+                                <span class="text-sm font-bold text-purple-400">0%</span>
+                            </div>
+                            <div class="h-2 bg-border-dark rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-purple-500 to-pink-500 rounded-full w-0"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Q4 2026 Card -->
+                    <div
+                        class="group bg-gradient-to-br from-surface-dark to-primary/5 border-2 border-primary/40 rounded-2xl p-8 hover:border-primary/60 transition-all hover:shadow-[0_0_50px_-10px_rgba(199,255,46,0.4)] relative overflow-hidden">
+                        <!-- Glow Effect -->
+                        <div class="absolute top-0 right-0 w-40 h-40 bg-primary/20 rounded-full blur-3xl"></div>
+                        <div class="absolute bottom-0 left-0 w-40 h-40 bg-emerald-500/10 rounded-full blur-3xl"></div>
+
+                        <!-- Header -->
+                        <div class="relative z-10 mb-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div
+                                    class="inline-flex items-center gap-3 px-4 py-2 rounded-xl bg-gradient-to-r from-primary/30 to-emerald-500/30 border border-primary/50">
+                                    <span class="material-symbols-outlined text-primary text-xl">rocket_launch</span>
+                                    <span class="text-primary font-bold text-lg">Q4 2026</span>
+                                </div>
+                                <div
+                                    class="flex items-center gap-2 px-3 py-1 rounded-full bg-primary/20 border border-primary/40">
+                                    <span class="material-symbols-outlined text-primary text-xs">stars</span>
+                                    <span class="text-primary text-xs font-bold uppercase">Target</span>
+                                </div>
+                            </div>
+                            <h3
+                                class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary to-emerald-400 mb-2">
+                                Mainnet Launch 🚀</h3>
+                            <p class="text-gray-300 text-sm leading-relaxed font-medium">Official mainnet deployment
+                                with full feature set and ecosystem activation.</p>
+                        </div>
+
+                        <!-- Checklist -->
+                        <div class="relative z-10 space-y-3">
+                            <div class="flex items-start gap-3 group/item">
+                                <div class="mt-0.5 flex-shrink-0">
+                                    <div class="size-5 rounded border-2 border-gray-600 bg-transparent"></div>
+                                </div>
+                                <span class="text-gray-300 text-sm flex-1 font-medium">Mainnet genesis block</span>
+                            </div>
+                            <div class="flex items-start gap-3 group/item">
+                                <div class="mt-0.5 flex-shrink-0">
+                                    <div class="size-5 rounded border-2 border-gray-600 bg-transparent"></div>
+                                </div>
+                                <span class="text-gray-300 text-sm flex-1 font-medium">Token generation event
+                                    (TGE)</span>
+                            </div>
+                            <div class="flex items-start gap-3 group/item">
+                                <div class="mt-0.5 flex-shrink-0">
+                                    <div class="size-5 rounded border-2 border-gray-600 bg-transparent"></div>
+                                </div>
+                                <span class="text-gray-300 text-sm flex-1 font-medium">Validator onboarding
+                                    program</span>
+                            </div>
+                            <div class="flex items-start gap-3 group/item">
+                                <div class="mt-0.5 flex-shrink-0">
+                                    <div class="size-5 rounded border-2 border-gray-600 bg-transparent"></div>
+                                </div>
+                                <span class="text-gray-300 text-sm flex-1 font-medium">Ecosystem grants launch</span>
+                            </div>
+                            <div class="flex items-start gap-3 group/item">
+                                <div class="mt-0.5 flex-shrink-0">
+                                    <div class="size-5 rounded border-2 border-gray-600 bg-transparent"></div>
+                                </div>
+                                <span class="text-gray-300 text-sm flex-1 font-medium">Exchange listings &
+                                    partnerships</span>
+                            </div>
+                        </div>
+
+                        <!-- Progress Bar -->
+                        <div class="relative z-10 mt-6 pt-6 border-t border-primary/20">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-bold text-gray-400 uppercase">Progress</span>
+                                <span class="text-sm font-bold text-primary">0%</span>
+                            </div>
+                            <div class="h-2 bg-border-dark rounded-full overflow-hidden">
+                                <div
+                                    class="h-full bg-gradient-to-r from-primary via-emerald-500 to-primary rounded-full w-0">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-20 bg-surface-dark/30 border-y border-border-dark">
+            <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h2 class="text-white text-3xl md:text-4xl font-black tracking-tight mb-4">Product Roadmap</h2>
+                    <p class="text-gray-400 max-w-2xl mx-auto">Our journey from testnet to mainnet and beyond</p>
+                </div>
+
+                <div class="relative">
+                    <!-- Timeline Line -->
+                    <div class="hidden md:block absolute left-1/2 transform -translate-x-1/2 w-1 h-full bg-border-dark">
+                    </div>
+
+                    <div class="space-y-12">
+                        <!-- Q1 2026 -->
+                        <div class="relative grid md:grid-cols-2 gap-8 items-center">
+                            <div class="md:text-right">
+                                <div
+                                    class="inline-block px-4 py-1 rounded-full bg-primary text-background-dark font-bold text-sm mb-3">
+                                    Q1 2026</div>
+                                <h3 class="text-2xl font-bold text-white mb-2">Testnet Launch ✓</h3>
+                                <p class="text-gray-400 mb-4">Successfully deployed testnet with core modules including
+                                    Scheduler, Agent Registry, and ANS.</p>
+                                <ul class="text-sm text-gray-300 space-y-1">
+                                    <li>✅ Native task scheduler</li>
+                                    <li>✅ Agent registration system</li>
+                                    <li>✅ Axon Name Service (ANS)</li>
+                                    <li>✅ Permission framework</li>
+                                </ul>
+                            </div>
+                            <div class="hidden md:block"></div>
+                            <div
+                                class="absolute left-1/2 transform -translate-x-1/2 size-4 rounded-full bg-primary border-4 border-background-dark hidden md:block">
+                            </div>
+                        </div>
+
+                        <!-- Q2 2026 -->
+                        <div class="relative grid md:grid-cols-2 gap-8 items-center">
+                            <div class="hidden md:block"></div>
+                            <div>
+                                <div
+                                    class="inline-block px-4 py-1 rounded-full bg-blue-500/20 text-blue-400 font-bold text-sm mb-3">
+                                    Q2 2026</div>
+                                <h3 class="text-2xl font-bold text-white mb-2">Enhanced Features</h3>
+                                <p class="text-gray-400 mb-4">Expanding capabilities with advanced automation and
+                                    developer tools.</p>
+                                <ul class="text-sm text-gray-300 space-y-1">
+                                    <li>🔄 Event-based triggers</li>
+                                    <li>🔄 Enhanced SDK & CLI tools</li>
+                                    <li>🔄 Agent marketplace</li>
+                                    <li>🔄 Cross-chain integrations</li>
+                                </ul>
+                            </div>
+                            <div
+                                class="absolute left-1/2 transform -translate-x-1/2 size-4 rounded-full bg-blue-500 border-4 border-background-dark hidden md:block">
+                            </div>
+                        </div>
+
+                        <!-- Q3 2026 -->
+                        <div class="relative grid md:grid-cols-2 gap-8 items-center">
+                            <div class="md:text-right">
+                                <div
+                                    class="inline-block px-4 py-1 rounded-full bg-purple-500/20 text-purple-400 font-bold text-sm mb-3">
+                                    Q3 2026</div>
+                                <h3 class="text-2xl font-bold text-white mb-2">Security Audits</h3>
+                                <p class="text-gray-400 mb-4">Comprehensive security audits and stress testing for
+                                    mainnet readiness.</p>
+                                <ul class="text-sm text-gray-300 space-y-1">
+                                    <li>🔜 Multi-firm audits</li>
+                                    <li>🔜 Bug bounty program</li>
+                                    <li>🔜 Load testing</li>
+                                    <li>🔜 Economic model validation</li>
+                                </ul>
+                            </div>
+                            <div class="hidden md:block"></div>
+                            <div
+                                class="absolute left-1/2 transform -translate-x-1/2 size-4 rounded-full bg-purple-500 border-4 border-background-dark hidden md:block">
+                            </div>
+                        </div>
+
+                        <!-- Q4 2026 -->
+                        <div class="relative grid md:grid-cols-2 gap-8 items-center">
+                            <div class="hidden md:block"></div>
+                            <div>
+                                <div
+                                    class="inline-block px-4 py-1 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-sm mb-3">
+                                    Q4 2026</div>
+                                <h3 class="text-2xl font-bold text-white mb-2">Mainnet Launch 🚀</h3>
+                                <p class="text-gray-400 mb-4">Official mainnet deployment with full feature set.</p>
+                                <ul class="text-sm text-gray-300 space-y-1">
+                                    <li>🎯 Mainnet genesis</li>
+                                    <li>🎯 Token generation event</li>
+                                    <li>🎯 Validator onboarding</li>
+                                    <li>🎯 Ecosystem grants program</li>
+                                </ul>
+                            </div>
+                            <div
+                                class="absolute left-1/2 transform -translate-x-1/2 size-4 rounded-full bg-emerald-500 border-4 border-background-dark hidden md:block">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ Section -->
+        <section class="py-20 bg-background-dark">
+            <div class="max-w-[900px] mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-white text-3xl md:text-4xl font-black tracking-tight mb-4">Frequently Asked
+                        Questions</h2>
+                    <p class="text-gray-400">Everything you need to know about AxonL1</p>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- FAQ 1 -->
+                    <details
+                        class="group bg-surface-dark border border-border-dark rounded-xl overflow-hidden hover:border-primary/30 transition-colors">
+                        <summary class="flex items-center justify-between px-6 py-5 cursor-pointer list-none">
+                            <span class="text-lg font-bold text-white">What is AxonL1?</span>
+                            <span
+                                class="material-symbols-outlined text-primary group-open:rotate-180 transition-transform">expand_more</span>
+                        </summary>
+                        <div class="px-6 pb-5 pt-2 text-gray-300 leading-relaxed border-t border-border-dark">
+                            AxonL1 is an agent-native Layer 1 blockchain optimized for autonomous operations and
+                            deterministic automation. Unlike traditional blockchains that require off-chain
+                            infrastructure for automation, AxonL1 provides native on-chain scheduling, agent identity
+                            management, and granular permissions at the protocol level.
+                        </div>
+                    </details>
+
+                    <!-- FAQ 2 -->
+                    <details
+                        class="group bg-surface-dark border border-border-dark rounded-xl overflow-hidden hover:border-primary/30 transition-colors">
+                        <summary class="flex items-center justify-between px-6 py-5 cursor-pointer list-none">
+                            <span class="text-lg font-bold text-white">How is AxonL1 different from other
+                                blockchains?</span>
+                            <span
+                                class="material-symbols-outlined text-primary group-open:rotate-180 transition-transform">expand_more</span>
+                        </summary>
+                        <div class="px-6 pb-5 pt-2 text-gray-300 leading-relaxed border-t border-border-dark">
+                            AxonL1's key differentiator is its agent-first design with native scheduler, agent registry,
+                            and permissions system built into the protocol. This eliminates the need for off-chain
+                            keepers, cron jobs, or relayers, making automation more secure, predictable, and
+                            cost-effective.
+                        </div>
+                    </details>
+
+                    <!-- FAQ 3 -->
+                    <details
+                        class="group bg-surface-dark border border-border-dark rounded-xl overflow-hidden hover:border-primary/30 transition-colors">
+                        <summary class="flex items-center justify-between px-6 py-5 cursor-pointer list-none">
+                            <span class="text-lg font-bold text-white">How do I get started with AxonL1?</span>
+                            <span
+                                class="material-symbols-outlined text-primary group-open:rotate-180 transition-transform">expand_more</span>
+                        </summary>
+                        <div class="px-6 pb-5 pt-2 text-gray-300 leading-relaxed border-t border-border-dark">
+                            Start by: (1) Adding AxonL1 testnet to your Keplr wallet, (2) Claiming testnet tokens from
+                            our faucet, (3) Registering an ANS name for your address, and (4) Exploring our
+                            documentation and SDK to build your first automated agent. Visit our docs for detailed
+                            guides.
+                        </div>
+                    </details>
+
+                    <!-- FAQ 4 -->
+                    <details
+                        class="group bg-surface-dark border border-border-dark rounded-xl overflow-hidden hover:border-primary/30 transition-colors">
+                        <summary class="flex items-center justify-between px-6 py-5 cursor-pointer list-none">
+                            <span class="text-lg font-bold text-white">What are the transaction fees on AxonL1?</span>
+                            <span
+                                class="material-symbols-outlined text-primary group-open:rotate-180 transition-transform">expand_more</span>
+                        </summary>
+                        <div class="px-6 pb-5 pt-2 text-gray-300 leading-relaxed border-t border-border-dark">
+                            AxonL1 uses automation-friendly gas pricing with a minimum fee of 0.001 AXL per transaction.
+                            Standard transfers cost ~0.002 AXL. The fee model is designed to be predictable and
+                            economical for recurring automated tasks.
+                        </div>
+                    </details>
+
+                    <!-- FAQ 5 -->
+                    <details
+                        class="group bg-surface-dark border border-border-dark rounded-xl overflow-hidden hover:border-primary/30 transition-colors">
+                        <summary class="flex items-center justify-between px-6 py-5 cursor-pointer list-none">
+                            <span class="text-lg font-bold text-white">What wallets support AxonL1?</span>
+                            <span
+                                class="material-symbols-outlined text-primary group-open:rotate-180 transition-transform">expand_more</span>
+                        </summary>
+                        <div class="px-6 pb-5 pt-2 text-gray-300 leading-relaxed border-t border-border-dark">
+                            AxonL1 is compatible with Cosmos ecosystem wallets including Keplr and Leap. We use standard
+                            secp256k1 cryptography and Bech32 address encoding with the "axl" prefix, ensuring broad
+                            wallet compatibility.
+                        </div>
+                    </details>
+
+                    <!-- FAQ 6 -->
+                    <details
+                        class="group bg-surface-dark border border-border-dark rounded-xl overflow-hidden hover:border-primary/30 transition-colors">
+                        <summary class="flex items-center justify-between px-6 py-5 cursor-pointer list-none">
+                            <span class="text-lg font-bold text-white">When is the mainnet launching?</span>
+                            <span
+                                class="material-symbols-outlined text-primary group-open:rotate-180 transition-transform">expand_more</span>
+                        </summary>
+                        <div class="px-6 pb-5 pt-2 text-gray-300 leading-relaxed border-t border-border-dark">
+                            Mainnet is planned for Q4 2026 following comprehensive security audits and stress testing.
+                            We're currently in testnet phase, welcoming developers to build and test their applications.
+                            Stay updated by joining our Discord community.
+                        </div>
+                    </details>
+
+                    <!-- FAQ 7 -->
+                    <details
+                        class="group bg-surface-dark border border-border-dark rounded-xl overflow-hidden hover:border-primary/30 transition-colors">
+                        <summary class="flex items-center justify-between px-6 py-5 cursor-pointer list-none">
+                            <span class="text-lg font-bold text-white">How can I become a validator?</span>
+                            <span
+                                class="material-symbols-outlined text-primary group-open:rotate-180 transition-transform">expand_more</span>
+                        </summary>
+                        <div class="px-6 pb-5 pt-2 text-gray-300 leading-relaxed border-t border-border-dark">
+                            Validator onboarding program will be announced closer to mainnet launch. For now, you can
+                            join our testnet as a node operator to familiarize yourself with the infrastructure. Check
+                            our documentation for node setup guides.
+                        </div>
+                    </details>
+
+                    <!-- FAQ 8 -->
+                    <details
+                        class="group bg-surface-dark border border-border-dark rounded-xl overflow-hidden hover:border-primary/30 transition-colors">
+                        <summary class="flex items-center justify-between px-6 py-5 cursor-pointer list-none">
+                            <span class="text-lg font-bold text-white">Is there developer support available?</span>
+                            <span
+                                class="material-symbols-outlined text-primary group-open:rotate-180 transition-transform">expand_more</span>
+                        </summary>
+                        <div class="px-6 pb-5 pt-2 text-gray-300 leading-relaxed border-t border-border-dark">
+                            Yes! Join our Discord for real-time support, check our comprehensive documentation, explore
+                            GitHub repositories with code examples, and participate in our developer community events.
+                            We also offer grants for ambitious projects building on AxonL1.
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ecosystem Partners Section -->
+        <section class="py-20 bg-surface-dark/30 border-t border-border-dark">
+            <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-white text-3xl md:text-4xl font-black tracking-tight mb-4">Ecosystem & Partners</h2>
+                    <p class="text-gray-400 max-w-2xl mx-auto">Building the future of automation together with leading
+                        wallets and developer tools</p>
+                </div>
+
+                <!-- Wallet Integrations -->
+                <div class="mb-16">
+                    <h3 class="text-center text-xl font-bold text-white mb-8">Supported Wallets</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                        <div
+                            class="bg-surface-dark border border-border-dark rounded-xl p-6 flex flex-col items-center justify-center hover:border-primary/30 transition-colors group">
+                            <div
+                                class="size-16 rounded-full bg-gradient-to-br from-orange-500 to-purple-600 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                                <span
+                                    class="material-symbols-outlined text-white text-3xl">account_balance_wallet</span>
+                            </div>
+                            <span class="font-bold text-white">Keplr</span>
+                            <span class="text-xs text-gray-400 mt-1">Cosmos Wallet</span>
+                        </div>
+
+                        <div
+                            class="bg-surface-dark border border-border-dark rounded-xl p-6 flex flex-col items-center justify-center hover:border-primary/30 transition-colors group">
+                            <div
+                                class="size-16 rounded-full bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                                <span class="material-symbols-outlined text-white text-3xl">wallet</span>
+                            </div>
+                            <span class="font-bold text-white">Leap</span>
+                            <span class="text-xs text-gray-400 mt-1">Web3 Wallet</span>
+                        </div>
+
+                        <div
+                            class="bg-surface-dark border border-border-dark rounded-xl p-6 flex flex-col items-center justify-center hover:border-primary/30 transition-colors group">
+                            <div
+                                class="size-16 rounded-full bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                                <span class="material-symbols-outlined text-white text-3xl">vpn_key</span>
+                            </div>
+                            <span class="font-bold text-white">Cosmostation</span>
+                            <span class="text-xs text-gray-400 mt-1">Mobile & Web</span>
+                        </div>
+
+                        <div
+                            class="bg-surface-dark border border-border-dark rounded-xl p-6 flex flex-col items-center justify-center border-dashed opacity-50">
+                            <div class="size-16 rounded-full bg-border-dark flex items-center justify-center mb-4">
+                                <span class="material-symbols-outlined text-gray-600 text-3xl">add</span>
+                            </div>
+                            <span class="font-bold text-gray-500">More Coming</span>
+                            <span class="text-xs text-gray-500 mt-1">Stay Tuned</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Developer Tools -->
+                <div>
+                    <h3 class="text-center text-xl font-bold text-white mb-8">Developer Tools & Infrastructure</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                        <div
+                            class="bg-surface-dark border border-border-dark rounded-lg p-4 flex flex-col items-center justify-center hover:border-primary/30 transition-colors">
+                            <span class="material-symbols-outlined text-primary text-3xl mb-2">code</span>
+                            <span class="text-sm font-bold text-white">CosmWasm</span>
+                        </div>
+                        <div
+                            class="bg-surface-dark border border-border-dark rounded-lg p-4 flex flex-col items-center justify-center hover:border-primary/30 transition-colors">
+                            <span class="material-symbols-outlined text-primary text-3xl mb-2">language</span>
+                            <span class="text-sm font-bold text-white">IBC Protocol</span>
+                        </div>
+                        <div
+                            class="bg-surface-dark border border-border-dark rounded-lg p-4 flex flex-col items-center justify-center hover:border-primary/30 transition-colors">
+                            <span class="material-symbols-outlined text-primary text-3xl mb-2">terminal</span>
+                            <span class="text-sm font-bold text-white">SDK & CLI</span>
+                        </div>
+                        <div
+                            class="bg-surface-dark border border-border-dark rounded-lg p-4 flex flex-col items-center justify-center hover:border-primary/30 transition-colors">
+                            <span class="material-symbols-outlined text-primary text-3xl mb-2">developer_board</span>
+                            <span class="text-sm font-bold text-white">REST API</span>
+                        </div>
+                        <div
+                            class="bg-surface-dark border border-border-dark rounded-lg p-4 flex flex-col items-center justify-center hover:border-primary/30 transition-colors">
+                            <span class="material-symbols-outlined text-primary text-3xl mb-2">hub</span>
+                            <span class="text-sm font-bold text-white">GraphQL</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CTA -->
+                <div class="mt-16 text-center">
+                    <p class="text-gray-400 mb-6">Want to integrate with AxonL1 or join our ecosystem?</p>
+                    <button
+                        class="bg-primary hover:bg-primary-hover text-background-dark px-8 py-3 rounded-lg font-bold transition-colors inline-flex items-center gap-2">
+                        <span class="material-symbols-outlined">handshake</span>
+                        Partner With Us
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+    <!-- Footer -->
+    <footer class="border-t border-border-dark bg-surface-dark py-12">
+        <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
+                <div class="col-span-2 md:col-span-1">
+                    <div class="flex items-center gap-3 mb-4">
+                        <img src="assets/images/logo-sm.png" alt="AxonL1" class="size-6 object-contain" />
+                        <span class="text-white font-bold text-lg">AxonL1</span>
+                    </div>
+                    <p class="text-gray-500 text-sm mb-4">The programmable L1 for Autonomous Agents.</p>
+                    <div class="flex gap-4">
+                        <a class="text-gray-400 hover:text-primary" href="https://x.com/axonl1chain" target="_blank"
+                            aria-label="X (Twitter)"><span
+                                class="material-symbols-outlined text-xl">flutter_dash</span></a>
+                        <a class="text-gray-400 hover:text-primary" href="https://github.com/axonl1agent"
+                            target="_blank" aria-label="GitHub"><span
+                                class="material-symbols-outlined text-xl">code</span></a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-4">Developers</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a class="hover:text-primary transition-colors" href="docs.html">Documentation</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="https://github.com/axonl1agent"
+                                target="_blank">Github</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="docs.html">Whitepaper</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#bug-bounty">Bug Bounty</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-4">Network</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a class="hover:text-primary transition-colors" href="explorer.html">Block Explorer</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#validators">Validators</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#governance">Governance</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#status">Status</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-4">Ecosystem</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a class="hover:text-primary transition-colors" href="#wallets">Wallets</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#dapps">Dapps</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#blog">Blog</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#community">Community</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div
+                class="pt-8 border-t border-border-dark flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-gray-500">
+                <p>© 2024 Axon Foundation. All rights reserved.</p>
+                <div class="flex gap-6">
+                    <a class="hover:text-gray-300" href="#privacy">Privacy Policy</a>
+                    <a class="hover:text-gray-300" href="#terms">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Dummy Mode Banner (hidden by default) -->
+    <div id="dummyModeBanner" class="dummy-mode-banner" style="display: none;">
+        Testnet Dummy Mode Active - Simulated Data for Testing
+    </div>
+
+    <!-- Live Updates CSS -->
+    <link rel="stylesheet" href="live-updates.css">
+
+    <!-- Scroll Reveal Animation -->
+    <link rel="stylesheet" href="scroll-reveal.css">
+    <script src="scroll-reveal.js"></script>
+
+    <!-- Dummy Engine Scripts -->
+    <script src="dummy-state-manager.js"></script>
+    <script src="testnet-dummy-engine.js"></script>
+
+    <!-- Homepage Live Updates Controller -->
+    <script>
+        // ============================================
+        // HOMEPAGE LIVE STATS UPDATES
+        // ============================================
+
+        const HomepageLiveUpdates = {
+            init() {
+                console.log('🏠 Initializing Homepage Live Updates');
+
+                // Setup toggle button
+                this.setupToggleButton();
+
+                // Setup event listeners
+                this.setupEventListeners();
+
+                // Restore dummy mode state
+                this.restoreDummyMode();
+            },
+
+            setupToggleButton() {
+                const toggleBtn = document.getElementById('dummyModeToggle');
+                const banner = document.getElementById('dummyModeBanner');
+
+                if (!toggleBtn) return;
+
+                toggleBtn.addEventListener('click', () => {
+                    const isActive = window.DummyEngine.toggle();
+
+                    if (isActive) {
+                        toggleBtn.classList.add('active');
+                        banner.style.display = 'block';
+                    } else {
+                        toggleBtn.classList.remove('active');
+                        banner.style.display = 'none';
+                    }
+                });
+            },
+
+            setupEventListeners() {
+                // Listen for stats updates
+                document.addEventListener('dummy:stats-update', (e) => {
+                    this.updateStats(e.detail);
+                });
+
+                // Listen for new blocks
+                document.addEventListener('dummy:new-block', (e) => {
+                    this.updateBlockStats(e.detail);
+                });
+            },
+
+            restoreDummyMode() {
+                const isActive = localStorage.getItem('dummyModeActive') === 'true';
+                const toggleBtn = document.getElementById('dummyModeToggle');
+                const banner = document.getElementById('dummyModeBanner');
+
+                if (isActive) {
+                    toggleBtn?.classList.add('active');
+                    if (banner) banner.style.display = 'block';
+                }
+            },
+
+            updateStats(stats) {
+                // Update TPS in hero section (Transactions/sec)
+                const tpsHero = document.querySelector('.text-white.font-mono.font-bold');
+                if (tpsHero && tpsHero.textContent.includes(',')) {
+                    this.animateCounter(tpsHero, stats.currentTPS.toLocaleString());
+                }
+
+                // Update Live Network Stats Dashboard
+                this.updateNetworkDashboard(stats);
+            },
+
+            updateNetworkDashboard(stats) {
+                // Find all stat cards in the Live Network Statistics section
+                const statCards = document.querySelectorAll('.text-3xl.font-bold.text-white.font-mono');
+
+                statCards.forEach((card, index) => {
+                    switch (index) {
+                        case 0: // Transactions/sec
+                            this.animateCounter(card, stats.currentTPS.toLocaleString());
+                            break;
+                        case 1: // Block Height
+                            this.animateCounter(card, (stats.blockHeight / 1000000).toFixed(1) + 'M');
+                            break;
+                        case 2: // Active Agents
+                            this.animateCounter(card, stats.activeAgents.toString());
+                            break;
+                        case 3: // Validators
+                            this.animateCounter(card, stats.validatorCount.toString());
+                            break;
+                    }
+                });
+            },
+
+            updateBlockStats(block) {
+                // Update latest block info if visible
+                // This can be expanded to show mini transaction feed
+                console.log('📦 New block:', block.height);
+            },
+
+            animateCounter(element, newValue) {
+                if (!element) return;
+
+                const oldValue = element.textContent.trim();
+                if (oldValue === newValue) return;
+
+                element.classList.add('counter-update');
+                element.textContent = newValue;
+
+                setTimeout(() => {
+                    element.classList.remove('counter-update');
+                }, 300);
+            }
+        };
+
+        // Initialize when DOM is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => HomepageLiveUpdates.init());
+        } else {
+            HomepageLiveUpdates.init();
+        }
+    </script>
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.11.1/ethers.umd.min.js"></script>
+    <script src="agents-base.js"></script>
+    <script>
+        console.log("Debug: Checking Wallet Button...");
+        document.addEventListener('DOMContentLoaded', () => {
+            const btn = document.getElementById('connectWalletBtn');
+
+            // Check for file:// protocol
+            if (window.location.protocol === 'file:') {
+                console.warn("Debug: Running on file:// protocol. MetaMask may be blocked.");
+            }
+
+            if (btn) {
+                console.log("Debug: Wallet Button Found!");
+                btn.addEventListener('click', () => {
+                    console.log("Debug: Wallet Button Clicked!");
+
+                    if (window.location.protocol === 'file:' && typeof window.ethereum === 'undefined') {
+                        alert("⚠️ PERHATIAN: MetaMask seringkali diblokir pada file lokal (file://).\n\nSolusi:\n1. Buka Extension Settings -> MetaMask -> 'Allow access to file URLs'\n2. ATAU jalankan local server (Disarankan).");
+                    }
+
+                    if (window.connectBaseWallet) {
+                        console.log("Debug: Calling connectBaseWallet...");
+                        window.connectBaseWallet();
+                    } else {
+                        console.error("Debug: window.connectBaseWallet is undefined!");
+                    }
+                });
+            } else {
+                console.error("Debug: Wallet Button NOT Found!");
+            }
+        });
+    </script>
+</body>
+
+</html>

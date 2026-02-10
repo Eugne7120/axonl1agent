@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>AxonL1 Explorer - Blockchain Explorer</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#c7ff2e",
+                        "primary-hover": "#d4ff5e",
+                        "background-light": "#f8f8f5",
+                        "background-dark": "#0a0c05",
+                        "surface-dark": "#161a0d",
+                        "surface-dark-lighter": "#212912",
+                        "border-dark": "#2d3617",
+                        "text-secondary": "#a1a1aa",
+                        "text-muted": "#bdce8d",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: { "DEFAULT": "0.5rem", "lg": "0.75rem", "xl": "1rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .glass-panel {
+            background: rgba(30, 36, 15, 0.6);
+            backdrop-filter: blur(12px);
+        }
+    </style>
+</head>
+
+<body
+    class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white min-h-screen flex flex-col font-display">
+    <!-- Top Navigation -->
+    <header class="sticky top-0 z-50 border-b border-border-dark bg-background-dark/95 backdrop-blur-md px-6 py-4">
+        <div class="mx-auto max-w-[1400px] flex items-center justify-between">
+            <!-- Logo -->
+            <a href="index.html" class="flex items-center gap-3">
+                <img src="assets/images/logo-sm.png" alt="AxonL1" class="size-8 object-contain" />
+                <div class="flex flex-col">
+                    <h1 class="text-xl font-black tracking-tight text-white leading-none">AXON<span
+                            class="text-primary">L1</span></h1>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-text-muted">Explorer</span>
+                </div>
+            </a>
+            <!-- Nav Links (Desktop) -->
+            <nav class="hidden md:flex items-center gap-8">
+                <a class="text-sm font-medium text-text-secondary hover:text-white transition-colors"
+                    href="index.html">Home</a>
+                <a class="text-sm font-medium text-primary" href="explorer.html">Explorer</a>
+                <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                    href="dashboard.html">Dashboard</a>
+                <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                    href="agents.html">Agents</a>
+                <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                    href="staking.html">Staking</a>
+                <a class="text-sm font-medium text-text-secondary hover:text-white transition-colors"
+                    href="dex.html">Swap</a>
+                <a class="text-sm font-medium text-text-secondary hover:text-white transition-colors"
+                    href="faucet.html">Faucet</a>
+                <a class="text-sm font-medium text-text-secondary hover:text-white transition-colors"
+                    href="docs.html">Docs</a>
+            </nav>
+            <!-- Right Actions -->
+            <div class="flex items-center gap-3">
+                <div
+                    class="hidden sm:flex items-center gap-2 rounded-lg bg-surface-dark-lighter border border-border-dark px-3 py-1.5">
+                    <div class="h-2 w-2 rounded-full bg-primary animate-pulse"></div>
+                    <span class="text-xs font-bold text-primary uppercase tracking-wide">Testnet Live</span>
+                </div>
+                <!-- Dummy Mode Toggle -->
+                <button id="dummyModeToggle"
+                    class="dummy-toggle-btn hidden sm:flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-bold uppercase tracking-wide transition-all">
+                    <span class="material-symbols-outlined text-[16px]">science</span>
+                    <span>Dummy Mode</span>
+                </button>
+                <button
+                    class="hidden sm:flex h-10 items-center justify-center gap-2 rounded-lg bg-surface-dark-lighter px-4 text-sm font-bold text-white hover:bg-border-dark transition-colors border border-border-dark">
+                    <img src="assets/images/icons/wallet.png" alt="Wallet" class="w-5 h-5 object-contain" />
+                    <span>Connect</span>
+                </button>
+                <button
+                    class="md:hidden flex h-10 w-10 items-center justify-center rounded-lg border border-border-dark bg-surface-dark-lighter text-white">
+                    <img src="assets/images/icons/menu.png" alt="Menu" class="w-6 h-6 object-contain" />
+                </button>
+            </div>
+        </div>
+    </header>
+    <main class="flex-1 w-full px-6 py-8 mx-auto max-w-[1400px]">
+        <!-- Hero Search Section -->
+        <section
+            class="mb-12 relative overflow-hidden rounded-2xl bg-surface-dark border border-border-dark p-8 md:p-12 lg:p-16">
+            <!-- Background Abstract Pattern -->
+            <div class="absolute inset-0 bg-cover bg-center opacity-30 pointer-events-none"
+                style="background-image: radial-gradient(circle at top right, #c7ff2e1a 0%, transparent 40%), radial-gradient(circle at bottom left, #c7ff2e0d 0%, transparent 40%);">
+            </div>
+            <div class="relative z-10 flex flex-col items-center justify-center text-center max-w-3xl mx-auto gap-6">
+                <h2 class="text-3xl md:text-5xl font-black tracking-tight text-white">
+                    EXPLORE THE <span class="text-primary">AXON CHAIN</span>
+                </h2>
+                <p class="text-text-muted text-base md:text-lg max-w-xl">
+                    Search for blocks, transactions, addresses, or <span
+                        class="font-mono text-primary bg-primary/10 px-1 rounded">name.axl</span> domains in real-time.
+                </p>
+                <div class="w-full max-w-xl mt-4 relative group">
+                    <div
+                        class="absolute -inset-0.5 bg-gradient-to-r from-primary/50 to-emerald-500/50 rounded-xl blur opacity-20 group-hover:opacity-40 transition duration-500">
+                    </div>
+                    <div
+                        class="relative flex items-center w-full h-14 bg-background-dark rounded-xl border border-border-dark focus-within:border-primary/50 shadow-2xl overflow-hidden">
+                        <div class="pl-4 text-text-muted flex items-center justify-center">
+                            <img src="assets/images/icons/search.png" alt="Search" class="w-5 h-5 object-contain" />
+                        </div>
+                        <input
+                            class="w-full h-full bg-transparent border-none focus:ring-0 text-white placeholder-text-secondary/50 px-4 text-base font-medium"
+                            placeholder="Search by Address, Tx Hash, Block, or Token" type="text" />
+                        <button
+                            class="h-[calc(100%-8px)] mr-1 px-6 bg-primary text-background-dark font-bold rounded-lg hover:bg-white transition-colors text-sm">
+                            Search
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- Stats Grid -->
+        <section class="mb-12">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                <!-- Stat Card 1 -->
+                <div
+                    class="bg-surface-dark border border-border-dark rounded-xl p-5 hover:border-primary/30 transition-colors group">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="text-sm font-medium text-text-muted">Block Height</span>
+                        <span
+                            class="material-symbols-outlined text-primary text-[20px] opacity-80 group-hover:scale-110 transition-transform">layers</span>
+                    </div>
+                    <div class="text-2xl font-bold text-white font-mono tracking-tight tabular-nums">1,204,550</div>
+                    <div class="mt-2 flex items-center gap-1 text-xs font-medium text-emerald-400">
+                        <span class="material-symbols-outlined text-[14px]">trending_up</span>
+                        <span>+1.2% (24h)</span>
+                    </div>
+                </div>
+                <!-- Stat Card 2 -->
+                <div
+                    class="bg-surface-dark border border-border-dark rounded-xl p-5 hover:border-primary/30 transition-colors group">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="text-sm font-medium text-text-muted">Transactions</span>
+                        <img src="assets/images/icons/swap.png" alt="Tx"
+                            class="w-5 h-5 object-contain opacity-80 group-hover:scale-110 transition-transform" />
+                    </div>
+                    <div class="text-2xl font-bold text-white font-mono tracking-tight tabular-nums">8.4M</div>
+                    <div class="mt-2 flex items-center gap-1 text-xs font-medium text-emerald-400">
+                        <span class="material-symbols-outlined text-[14px]">trending_up</span>
+                        <span>+0.5% (24h)</span>
+                    </div>
+                </div>
+                <!-- Stat Card 3 -->
+                <div
+                    class="bg-surface-dark border border-border-dark rounded-xl p-5 hover:border-primary/30 transition-colors group">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="text-sm font-medium text-text-muted">TPS (Now/Max)</span>
+                        <img src="assets/images/icons/speed.png" alt="Speed"
+                            class="w-5 h-5 object-contain opacity-80 group-hover:scale-110 transition-transform" />
+                    </div>
+                    <div class="text-2xl font-bold text-white font-mono tracking-tight tabular-nums">45 / 1200</div>
+                    <div class="mt-2 flex items-center gap-1 text-xs font-medium text-emerald-400">
+                        <span class="material-symbols-outlined text-[14px]">arrow_upward</span>
+                        <span>Peak 1.4k</span>
+                    </div>
+                </div>
+                <!-- Stat Card 4 -->
+                <div
+                    class="bg-surface-dark border border-border-dark rounded-xl p-5 hover:border-primary/30 transition-colors group">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="text-sm font-medium text-text-muted">Avg Block Time</span>
+                        <img src="assets/images/icons/schedule.png" alt="Time"
+                            class="w-5 h-5 object-contain opacity-80 group-hover:scale-110 transition-transform" />
+                    </div>
+                    <div class="text-2xl font-bold text-white font-mono tracking-tight tabular-nums">2.1s</div>
+                    <div class="mt-2 flex items-center gap-1 text-xs font-medium text-text-muted">
+                        <span class="material-symbols-outlined text-[14px]">remove</span>
+                        <span>Stable</span>
+                    </div>
+                </div>
+                <!-- Stat Card 5 -->
+                <div
+                    class="bg-surface-dark border border-border-dark rounded-xl p-5 hover:border-primary/30 transition-colors group">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="text-sm font-medium text-text-muted">Validators</span>
+                        <span
+                            class="material-symbols-outlined text-primary text-[20px] opacity-80 group-hover:scale-110 transition-transform">dns</span>
+                    </div>
+                    <div class="text-2xl font-bold text-white font-mono tracking-tight tabular-nums">64</div>
+                    <div class="mt-2 flex items-center gap-1 text-xs font-medium text-emerald-400">
+                        <span class="material-symbols-outlined text-[14px]">add</span>
+                        <span>1 Active</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- Split Tables Section -->
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+            <!-- Latest Blocks -->
+            <div class="bg-surface-dark border border-border-dark rounded-xl flex flex-col overflow-hidden h-full">
+                <div
+                    class="px-6 py-5 border-b border-border-dark flex items-center justify-between bg-surface-dark-lighter">
+                    <div class="flex items-center gap-2">
+                        <div class="bg-primary/20 p-1.5 rounded text-primary">
+                            <span class="material-symbols-outlined text-[20px]">square</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-white">Latest Blocks</h3>
+                    </div>
+                    <button class="text-sm font-medium text-primary hover:text-white transition-colors">View
+                        All</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-surface-dark text-xs uppercase text-text-muted font-semibold">
+                            <tr>
+                                <th class="px-6 py-4">Height</th>
+                                <th class="px-6 py-4">Proposer</th>
+                                <th class="px-6 py-4 text-right">Txs</th>
+                                <th class="px-6 py-4 text-right">Age</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-border-dark text-sm">
+                            <tr class="hover:bg-white/5 transition-colors group">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-2">
+                                        <a href="block.html"
+                                            class="text-primary font-mono font-bold hover:underline">1204550</a>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-2">
+                                        <div
+                                            class="w-5 h-5 rounded-full bg-gradient-to-tr from-purple-500 to-blue-500 flex-shrink-0">
+                                        </div>
+                                        <span class="text-white truncate max-w-[120px]">Validator_01</span>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 text-right text-white">14</td>
+                                <td class="px-6 py-4 text-right text-text-muted font-mono">2s</td>
+                            </tr>
+                            <tr class="hover:bg-white/5 transition-colors group">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-2">
+                                        <a href="block.html"
+                                            class="text-primary font-mono font-bold hover:underline">1204549</a>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-2">
+                                        <div
+                                            class="w-5 h-5 rounded-full bg-gradient-to-tr from-green-500 to-teal-500 flex-shrink-0">
+                                        </div>
+                                        <span class="text-white truncate max-w-[120px]">Validator_09</span>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 text-right text-white">8</td>
+                                <td class="px-6 py-4 text-right text-text-muted font-mono">5s</td>
+                            </tr>
+                            <tr class="hover:bg-white/5 transition-colors group">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-2">
+                                        <a href="block.html"
+                                            class="text-primary font-mono font-bold hover:underline">1204548</a>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-2">
+                                        <div
+                                            class="w-5 h-5 rounded-full bg-gradient-to-tr from-orange-500 to-red-500 flex-shrink-0">
+                                        </div>
+                                        <span class="text-white truncate max-w-[120px]">Validator_22</span>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 text-right text-white">124</td>
+                                <td class="px-6 py-4 text-right text-text-muted font-mono">7s</td>
+                            </tr>
+                            <tr class="hover:bg-white/5 transition-colors group">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-2">
+                                        <a href="block.html"
+                                            class="text-primary font-mono font-bold hover:underline">1204547</a>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-2">
+                                        <div
+                                            class="w-5 h-5 rounded-full bg-gradient-to-tr from-pink-500 to-rose-500 flex-shrink-0">
+                                        </div>
+                                        <span class="text-white truncate max-w-[120px]">Validator_05</span>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 text-right text-white">2</td>
+                                <td class="px-6 py-4 text-right text-text-muted font-mono">9s</td>
+                            </tr>
+                            <tr class="hover:bg-white/5 transition-colors group">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-2">
+                                        <a href="block.html"
+                                            class="text-primary font-mono font-bold hover:underline">1204546</a>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-2">
+                                        <div
+                                            class="w-5 h-5 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-500 flex-shrink-0">
+                                        </div>
+                                        <span class="text-white truncate max-w-[120px]">Validator_11</span>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 text-right text-white">45</td>
+                                <td class="px-6 py-4 text-right text-text-muted font-mono">12s</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="p-4 border-t border-border-dark flex justify-center bg-surface-dark/50">
+                    <button
+                        class="w-full py-2 rounded-lg border border-border-dark text-text-muted hover:text-white hover:bg-white/5 text-sm font-medium transition-colors">
+                        Load More Blocks
+                    </button>
+                </div>
+            </div>
+            <!-- Latest Transactions -->
+            <div class="bg-surface-dark border border-border-dark rounded-xl flex flex-col overflow-hidden h-full">
+                <div
+                    class="px-6 py-5 border-b border-border-dark flex items-center justify-between bg-surface-dark-lighter">
+                    <div class="flex items-center gap-2">
+                        <div class="bg-primary/20 p-1.5 rounded text-primary">
+                            <span class="material-symbols-outlined text-[20px]">receipt_long</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-white">Latest Transactions</h3>
+                    </div>
+                    <button class="text-sm font-medium text-primary hover:text-white transition-colors">View
+                        All</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-surface-dark text-xs uppercase text-text-muted font-semibold">
+                            <tr>
+                                <th class="px-6 py-4">Tx Hash</th>
+                                <th class="px-6 py-4">Type</th>
+                                <th class="px-6 py-4">From / To</th>
+                                <th class="px-6 py-4 text-right">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-border-dark text-sm">
+                            <tr class="hover:bg-white/5 transition-colors group">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-1">
+                                        <span class="text-primary font-mono">0x7a...8b2</span>
+                                        <button
+                                            class="text-text-muted opacity-0 group-hover:opacity-100 hover:text-white transition-opacity">
+                                            <span class="material-symbols-outlined text-[14px]">content_copy</span>
+                                        </button>
+                                    </div>
+                                    <div class="text-[10px] text-text-muted mt-0.5">2s ago</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span
+                                        class="inline-flex items-center rounded-md bg-emerald-400/10 px-2 py-1 text-xs font-medium text-emerald-400 ring-1 ring-inset ring-emerald-400/20">Transfer</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex flex-col gap-1 max-w-[140px]">
+                                        <div class="flex items-center gap-1 text-text-muted">
+                                            <span class="text-[10px] uppercase">From</span>
+                                            <span class="text-white font-mono truncate text-xs">0x12...a4</span>
+                                        </div>
+                                        <div class="flex items-center gap-1 text-text-muted">
+                                            <span class="text-[10px] uppercase">To</span>
+                                            <span class="text-white font-mono truncate text-xs">0x89...c1</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 text-right text-white font-mono">
+                                    125.05 AXL
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-white/5 transition-colors group">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-1">
+                                        <span class="text-primary font-mono">0x2f...e91</span>
+                                        <button
+                                            class="text-text-muted opacity-0 group-hover:opacity-100 hover:text-white transition-opacity">
+                                            <span class="material-symbols-outlined text-[14px]">content_copy</span>
+                                        </button>
+                                    </div>
+                                    <div class="text-[10px] text-text-muted mt-0.5">5s ago</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span
+                                        class="inline-flex items-center rounded-md bg-purple-400/10 px-2 py-1 text-xs font-medium text-purple-400 ring-1 ring-inset ring-purple-400/20">Contract
+                                        Call</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex flex-col gap-1 max-w-[140px]">
+                                        <div class="flex items-center gap-1 text-text-muted">
+                                            <span class="text-[10px] uppercase">From</span>
+                                            <span class="text-white font-mono truncate text-xs">0x55...b2</span>
+                                        </div>
+                                        <div class="flex items-center gap-1 text-text-muted">
+                                            <span class="text-[10px] uppercase">To</span>
+                                            <span class="text-white font-mono truncate text-xs">Uniswap V3</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 text-right text-white font-mono">
+                                    0.00 AXL
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-white/5 transition-colors group">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-1">
+                                        <span class="text-primary font-mono">0x9c...1a4</span>
+                                        <button
+                                            class="text-text-muted opacity-0 group-hover:opacity-100 hover:text-white transition-opacity">
+                                            <span class="material-symbols-outlined text-[14px]">content_copy</span>
+                                        </button>
+                                    </div>
+                                    <div class="text-[10px] text-text-muted mt-0.5">12s ago</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span
+                                        class="inline-flex items-center rounded-md bg-emerald-400/10 px-2 py-1 text-xs font-medium text-emerald-400 ring-1 ring-inset ring-emerald-400/20">Transfer</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex flex-col gap-1 max-w-[140px]">
+                                        <div class="flex items-center gap-1 text-text-muted">
+                                            <span class="text-[10px] uppercase">From</span>
+                                            <span class="text-white font-mono truncate text-xs">0xab...88</span>
+                                        </div>
+                                        <div class="flex items-center gap-1 text-text-muted">
+                                            <span class="text-[10px] uppercase">To</span>
+                                            <span class="text-white font-mono truncate text-xs">0xcd...99</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 text-right text-white font-mono">
+                                    4,200 AXL
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-white/5 transition-colors group">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-1">
+                                        <span class="text-primary font-mono">0x1d...f33</span>
+                                        <button
+                                            class="text-text-muted opacity-0 group-hover:opacity-100 hover:text-white transition-opacity">
+                                            <span class="material-symbols-outlined text-[14px]">content_copy</span>
+                                        </button>
+                                    </div>
+                                    <div class="text-[10px] text-text-muted mt-0.5">18s ago</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span
+                                        class="inline-flex items-center rounded-md bg-blue-400/10 px-2 py-1 text-xs font-medium text-blue-400 ring-1 ring-inset ring-blue-400/20">Delegate</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex flex-col gap-1 max-w-[140px]">
+                                        <div class="flex items-center gap-1 text-text-muted">
+                                            <span class="text-[10px] uppercase">From</span>
+                                            <span class="text-white font-mono truncate text-xs">0xee...22</span>
+                                        </div>
+                                        <div class="flex items-center gap-1 text-text-muted">
+                                            <span class="text-[10px] uppercase">To</span>
+                                            <span class="text-white font-mono truncate text-xs">Validator_05</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 text-right text-white font-mono">
+                                    500.00 AXL
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="p-4 border-t border-border-dark flex justify-center bg-surface-dark/50">
+                    <button
+                        class="w-full py-2 rounded-lg border border-border-dark text-text-muted hover:text-white hover:bg-white/5 text-sm font-medium transition-colors">
+                        Load More Transactions
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+    <footer class="mt-auto border-t border-border-dark bg-background-dark py-10 px-6">
+        <div class="mx-auto max-w-[1400px] flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="flex flex-col gap-2 items-center md:items-start">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg font-black text-white">AXON<span class="text-primary">L1</span></span>
+                    <span class="text-xs text-text-muted">© 2024 Axon Foundation</span>
+                </div>
+                <p class="text-xs text-text-muted max-w-sm text-center md:text-left">
+                    AxonL1 is a high-performance Layer 1 blockchain built for speed and scalability. This explorer is
+                    currently running on Testnet v0.4.
+                </p>
+            </div>
+            <div class="flex gap-6">
+                <a class="text-text-muted hover:text-white transition-colors" href="#docs">Documentation</a>
+                <a class="text-text-muted hover:text-white transition-colors" href="#github">GitHub</a>
+                <a class="text-text-muted hover:text-white transition-colors" href="#discord">Discord</a>
+                <a class="text-text-muted hover:text-white transition-colors" href="#terms">Terms</a>
+            </div>
+
+            <!-- Dummy Mode Banner (hidden by default) -->
+            <div id="dummyModeBanner" class="dummy-mode-banner" style="display: none;">
+                Testnet Dummy Mode Active - Simulated Data for Testing
+            </div>
+
+            <!-- Live Updates CSS -->
+            <link rel="stylesheet" href="live-updates.css">
+
+            <!-- Scroll Reveal Animation -->
+            <link rel="stylesheet" href="scroll-reveal.css">
+            <script src="scroll-reveal.js"></script>
+
+            <!-- Dummy Engine Scripts -->
+            <script src="dummy-state-manager.js"></script>
+            <script src="testnet-dummy-engine.js"></script>
+
+            <!-- Live Updates Controller -->
+            <script>
+                // ============================================
+                // EXPLORER PAGE LIVE UPDATES
+                // ============================================
+
+                const ExplorerLiveUpdates = {
+                    maxBlocks: 5,
+                    maxTransactions: 4,
+
+                    init() {
+                        console.log('🔧 Initializing Explorer Live Updates');
+
+                        // Setup toggle button
+                        this.setupToggleButton();
+
+                        // Setup event listeners
+                        this.setupEventListeners();
+
+                        // Restore dummy mode state
+                        this.restoreDummyMode();
+                    },
+
+                    setupToggleButton() {
+                        const toggleBtn = document.getElementById('dummyModeToggle');
+                        const banner = document.getElementById('dummyModeBanner');
+
+                        if (!toggleBtn) return;
+
+                        toggleBtn.addEventListener('click', () => {
+                            const isActive = window.DummyEngine.toggle();
+
+                            if (isActive) {
+                                toggleBtn.classList.add('active');
+                                banner.style.display = 'block';
+                            } else {
+                                toggleBtn.classList.remove('active');
+                                banner.style.display = 'none';
+                            }
+                        });
+                    },
+
+                    setupEventListeners() {
+                        // Listen for new blocks
+                        document.addEventListener('dummy:new-block', (e) => {
+                            this.addNewBlock(e.detail);
+                        });
+
+                        // Listen for new transactions
+                        document.addEventListener('dummy:new-transactions', (e) => {
+                            this.addNewTransactions(e.detail);
+                        });
+
+                        // Listen for stats updates
+                        document.addEventListener('dummy:stats-update', (e) => {
+                            this.updateStats(e.detail);
+                        });
+                    },
+
+                    restoreDummyMode() {
+                        const isActive = localStorage.getItem('dummyModeActive') === 'true';
+                        const toggleBtn = document.getElementById('dummyModeToggle');
+                        const banner = document.getElementById('dummyModeBanner');
+
+                        if (isActive) {
+                            toggleBtn?.classList.add('active');
+                            if (banner) banner.style.display = 'block';
+                        }
+                    },
+
+                    addNewBlock(block) {
+                        const tbody = document.querySelector('table tbody');
+                        if (!tbody) return;
+
+                        // Create new row
+                        const row = document.createElement('tr');
+                        row.className = 'hover:bg-white/5 transition-colors group new-row';
+
+                        row.innerHTML = `
+                    <td class="px-6 py-4">
+                        <div class="flex items-center gap-2">
+                            <a href="block.html" class="text-primary font-mono font-bold hover:underline">${block.height}</a>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex items-center gap-2">
+                            <div class="w-5 h-5 rounded-full bg-gradient-to-tr ${block.validator.gradient} flex-shrink-0"></div>
+                            <span class="text-white truncate max-w-[120px]">${block.validator.name}</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-right text-white">${block.txCount}</td>
+                    <td class="px-6 py-4 text-right text-text-muted font-mono">${block.timeAgo}</td>
+                `;
+
+                        // Insert at the beginning
+                        tbody.insertBefore(row, tbody.firstChild);
+
+                        // Remove old rows if exceeding max
+                        const rows = tbody.querySelectorAll('tr');
+                        if (rows.length > this.maxBlocks) {
+                            rows[rows.length - 1].remove();
+                        }
+
+                        // Remove highlight after animation
+                        setTimeout(() => {
+                            row.classList.remove('new-row');
+                            row.classList.add('fade-highlight');
+                        }, 1000);
+                    },
+
+                    addNewTransactions(transactions) {
+                        const tbody = document.querySelectorAll('table tbody')[1];
+                        if (!tbody) return;
+
+                        transactions.forEach(tx => {
+                            const row = document.createElement('tr');
+                            row.className = 'hover:bg-white/5 transition-colors group new-row';
+
+                            const colorMap = {
+                                'emerald': 'emerald-400',
+                                'purple': 'purple-400',
+                                'blue': 'blue-400',
+                                'orange': 'orange-400',
+                                'pink': 'pink-400',
+                                'yellow': 'yellow-400'
+                            };
+
+                            const badgeColor = colorMap[tx.color] || 'emerald-400';
+
+                            row.innerHTML = `
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-1">
+                                <span class="text-primary font-mono">${window.DummyEngine.formatHash(tx.hash, 4, 3)}</span>
+                                <button class="text-text-muted opacity-0 group-hover:opacity-100 hover:text-white transition-opacity">
+                                    <span class="material-symbols-outlined text-[14px]">content_copy</span>
+                                </button>
+                            </div>
+                            <div class="text-[10px] text-text-muted mt-0.5">${tx.timeAgo}</div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <span class="inline-flex items-center rounded-md bg-${badgeColor}/10 px-2 py-1 text-xs font-medium text-${badgeColor} ring-1 ring-inset ring-${badgeColor}/20">${tx.type}</span>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="flex flex-col gap-1 max-w-[140px]">
+                                <div class="flex items-center gap-1 text-text-muted">
+                                    <span class="text-[10px] uppercase">From</span>
+                                    <span class="text-white font-mono truncate text-xs">${window.DummyEngine.formatHash(tx.from, 4, 2)}</span>
+                                </div>
+                                <div class="flex items-center gap-1 text-text-muted">
+                                    <span class="text-[10px] uppercase">To</span>
+                                    <span class="text-white font-mono truncate text-xs">${typeof tx.toDisplay === 'string' && tx.toDisplay.includes('0x') ? window.DummyEngine.formatHash(tx.toDisplay, 4, 2) : tx.toDisplay}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 text-right text-white font-mono">
+                            ${tx.amount > 0 ? tx.amount.toFixed(2) : '0.00'} AXL
+                        </td>
+                    `;
+
+                            // Insert at the beginning
+                            tbody.insertBefore(row, tbody.firstChild);
+
+                            // Remove highlight after animation
+                            setTimeout(() => {
+                                row.classList.remove('new-row');
+                                row.classList.add('fade-highlight');
+                            }, 1000);
+                        });
+
+                        // Remove old rows if exceeding max
+                        const rows = tbody.querySelectorAll('tr');
+                        if (rows.length > this.maxTransactions) {
+                            for (let i = this.maxTransactions; i < rows.length; i++) {
+                                rows[i].remove();
+                            }
+                        }
+                    },
+
+                    updateStats(stats) {
+                        // Update block height
+                        const blockHeightEl = document.querySelector('.text-2xl.font-bold.text-white.font-mono.tracking-tight.tabular-nums');
+                        if (blockHeightEl && blockHeightEl.textContent.includes(',')) {
+                            this.animateCounter(blockHeightEl, stats.blockHeight.toLocaleString());
+                        }
+
+                        // Update TPS
+                        const tpsElements = document.querySelectorAll('.text-2xl.font-bold.text-white.font-mono');
+                        if (tpsElements[2]) {
+                            tpsElements[2].textContent = `${stats.currentTPS} / 1200`;
+                            tpsElements[2].classList.add('counter-update');
+                            setTimeout(() => tpsElements[2].classList.remove('counter-update'), 300);
+                        }
+                    },
+
+                    animateCounter(element, newValue) {
+                        element.classList.add('counter-update');
+                        element.textContent = newValue;
+                        setTimeout(() => element.classList.remove('counter-update'), 300);
+                    }
+                };
+
+                // Initialize when DOM is ready
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', () => ExplorerLiveUpdates.init());
+                } else {
+                    ExplorerLiveUpdates.init();
+                }
+            </script>
+</body>
+
+</html>

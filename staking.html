@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Staking - AxonL1</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <!-- Theme Configuration -->
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#c7ff2e",
+                        "primary-hover": "#d4ff5e",
+                        "background-light": "#f8f8f5",
+                        "background-dark": "#0a0c05",
+                        "surface-dark": "#161a0d",
+                        "surface-dark-lighter": "#212912",
+                        "border-dark": "#2d3617",
+                        "text-secondary": "#a1a1aa",
+                        "text-muted": "#bdce8d",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"],
+                        "mono": ["monospace"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.5rem",
+                        "lg": "1rem",
+                        "xl": "1.5rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Modal Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px) scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        #delegateModal.show {
+            display: flex !important;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        #delegateModal.show>div:last-child {
+            animation: slideIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .animate-slide-in {
+            animation: slideInRight 0.3s ease-out;
+        }
+
+        /* Input Glow Effect */
+        input[type="number"]:focus {
+            box-shadow: 0 0 0 3px rgba(199, 255, 46, 0.1);
+        }
+    </style>
+</head>
+
+<body
+    class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white min-h-screen flex flex-col overflow-x-hidden">
+    <!-- Header -->
+    <header class="sticky top-0 z-50 w-full border-b border-border-dark bg-background-dark/80 backdrop-blur-md">
+        <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex h-16 items-center justify-between">
+                <!-- Logo -->
+                <a href="index.html" class="flex items-center gap-3">
+                    <img src="assets/images/logo-sm.png" alt="AxonL1" class="size-8 object-contain" />
+                    <h2 class="text-white text-xl font-bold tracking-tight">AxonL1</h2>
+                </a>
+                <!-- Desktop Nav -->
+                <nav class="hidden md:flex items-center gap-8">
+                    <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                        href="index.html">Home</a>
+                    <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                        href="explorer.html">Explorer</a>
+                    <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                        href="dashboard.html">Dashboard</a>
+                    <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                        href="agents.html">Agents</a>
+                    <a class="text-primary text-sm font-medium transition-colors" href="staking.html">Staking</a>
+                    <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                        href="dex.html">Swap</a>
+                    <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                        href="faucet.html">Faucet</a>
+                    <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                        href="docs.html">Docs</a>
+                </nav>
+                <!-- CTA -->
+                <div class="flex items-center gap-3">
+                    <!-- Dummy Mode Toggle -->
+                    <button id="dummyModeToggle"
+                        class="dummy-toggle-btn hidden sm:flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-bold uppercase tracking-wide transition-all">
+                        <span class="material-symbols-outlined text-[16px]">science</span>
+                        <span>Dummy</span>
+                    </button>
+                    <button id="connectWalletBtn"
+                        class="bg-primary hover:bg-primary-hover text-background-dark text-sm font-bold px-5 py-2.5 rounded-lg transition-colors flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+                        <span id="walletBtnText">Connect Wallet</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Dummy Mode Banner -->
+    <div id="dummyModeBanner" class="dummy-mode-banner" style="display: none;">
+        Testnet Dummy Mode Active - Simulated Data for Testing
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-grow w-full">
+        <!-- Hero Section -->
+        <section class="relative py-12 lg:py-16 border-b border-border-dark">
+            <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-8">
+                    <h1 class="text-4xl md:text-5xl font-black tracking-tight text-white mb-4">
+                        Stake <span
+                            class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-green-400">$AXN</span>
+                        & Earn Rewards
+                    </h1>
+                    <p class="text-gray-400 text-lg max-w-2xl mx-auto">
+                        Delegate your tokens to validators and earn staking rewards automatically
+                    </p>
+                </div>
+
+                <!-- Stats Overview -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Stat 1: My Staked -->
+                    <div
+                        class="bg-surface-dark border border-border-dark rounded-xl p-6 hover:border-primary/30 transition-all">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-sm font-medium text-text-muted">My Staked</span>
+                            <img src="assets/images/icons/lock.png" alt="Lock" class="size-6 object-contain" />
+                        </div>
+                        <div class="text-3xl font-bold text-white font-mono mb-1" id="myStakedAmount">0</div>
+                        <div class="text-sm text-gray-400">AXN</div>
+                    </div>
+
+                    <!-- Stat 2: My Rewards -->
+                    <div
+                        class="bg-surface-dark border border-border-dark rounded-xl p-6 hover:border-primary/30 transition-all">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-sm font-medium text-text-muted">Pending Rewards</span>
+                            <img src="assets/images/icons/savings.png" alt="Rewards" class="size-6 object-contain" />
+                        </div>
+                        <div class="text-3xl font-bold text-white font-mono mb-1" id="myRewardsAmount">0</div>
+                        <div class="text-sm text-gray-400">AXN</div>
+                        <button
+                            class="mt-3 w-full bg-primary/10 hover:bg-primary/20 text-primary text-xs font-bold py-2 rounded-lg transition-colors">
+                            Claim All
+                        </button>
+                    </div>
+
+                    <!-- Stat 3: Current APY -->
+                    <div
+                        class="bg-surface-dark border border-border-dark rounded-xl p-6 hover:border-primary/30 transition-all">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-sm font-medium text-text-muted">Current APY</span>
+                            <img src="assets/images/icons/trending_up.png" alt="APY" class="size-6 object-contain" />
+                        </div>
+                        <div class="text-3xl font-bold text-white font-mono mb-1" id="currentAPY">18.5</div>
+                        <div class="text-sm text-gray-400">%</div>
+                    </div>
+
+                    <!-- Stat 4: Available -->
+                    <div
+                        class="bg-surface-dark border border-border-dark rounded-xl p-6 hover:border-primary/30 transition-all">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-sm font-medium text-text-muted">Available to Stake</span>
+                            <img src="assets/images/icons/wallet.png" alt="Wallet" class="size-6 object-contain" />
+                        </div>
+                        <div class="text-3xl font-bold text-white font-mono mb-1" id="availableAmount">5,000</div>
+                        <div class="text-sm text-gray-400">AXN</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Validators Section -->
+        <section class="py-12 lg:py-16">
+            <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+                <!-- Section Header -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+                    <div>
+                        <h2 class="text-3xl font-black tracking-tight text-white mb-2">Active Validators</h2>
+                        <p class="text-gray-400">Choose a validator to delegate your tokens</p>
+                    </div>
+                    <div class="flex gap-3">
+                        <input type="text" placeholder="Search validators..."
+                            class="bg-surface-dark border border-border-dark rounded-lg px-4 py-2 text-sm text-white placeholder-text-secondary focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+                            id="validatorSearch">
+                        <select
+                            class="bg-surface-dark border border-border-dark rounded-lg px-4 py-2 text-sm text-white focus:border-primary focus:outline-none">
+                            <option>Sort by: Staked</option>
+                            <option>Sort by: Commission</option>
+                            <option>Sort by: Uptime</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Validators Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="validatorsGrid">
+                    <!-- Validators will be inserted here by JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- My Delegations Section -->
+        <section class="py-12 lg:py-16 border-t border-border-dark bg-surface-dark/30">
+            <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-3xl font-black tracking-tight text-white mb-8">My Delegations</h2>
+
+                <div class="grid grid-cols-1 gap-4" id="myDelegationsGrid">
+                    <!-- Empty state -->
+                    <div class="text-center py-12 bg-surface-dark border border-border-dark rounded-xl"
+                        id="emptyDelegations">
+                        <span class="material-symbols-outlined text-6xl text-text-muted mb-4">inbox</span>
+                        <p class="text-text-muted">No delegations yet. Start staking to earn rewards!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Delegate Modal -->
+    <div id="delegateModal" class="fixed inset-0 z-50 flex items-center justify-center hidden">
+        <!-- Backdrop -->
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="StakingEngine.closeDelegateModal()"></div>
+
+        <!-- Modal Content -->
+        <div
+            class="relative bg-gradient-to-br from-surface-dark to-surface-dark-lighter border-2 border-primary/30 rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl transform transition-all">
+            <!-- Close Button -->
+            <button onclick="StakingEngine.closeDelegateModal()"
+                class="absolute top-4 right-4 text-text-muted hover:text-white transition-colors">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+
+            <!-- Modal Header -->
+            <div class="text-center mb-6">
+                <div
+                    class="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4 animate-pulse">
+                    <img src="assets/images/icons/lock.png" alt="Lock" class="size-8 object-contain" />
+                </div>
+                <h3 class="text-2xl font-bold text-white mb-2" id="modalValidatorName">Delegate to Validator</h3>
+                <p class="text-sm text-text-muted">Stake your AXN tokens to earn rewards</p>
+            </div>
+
+            <!-- Validator Info -->
+            <div id="validatorInfo" class="bg-background-dark border border-border-dark rounded-xl p-4 mb-6">
+                <div class="grid grid-cols-2 gap-4 text-sm">
+                    <div>
+                        <div class="text-text-muted mb-1">Commission</div>
+                        <div class="text-white font-bold" id="modalCommission">-</div>
+                    </div>
+                    <div>
+                        <div class="text-text-muted mb-1">APY</div>
+                        <div class="text-primary font-bold" id="modalAPY">-</div>
+                    </div>
+                    <div>
+                        <div class="text-text-muted mb-1">Total Staked</div>
+                        <div class="text-white font-bold" id="modalTotalStaked">-</div>
+                    </div>
+                    <div>
+                        <div class="text-text-muted mb-1">Uptime</div>
+                        <div class="text-emerald-400 font-bold" id="modalUptime">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Amount Input -->
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-text-muted mb-2">Amount to Delegate</label>
+                <div class="relative">
+                    <input type="number" id="delegateAmount" placeholder="0.00"
+                        class="w-full bg-background-dark border border-border-dark rounded-lg px-4 py-3 text-white text-lg font-mono focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all"
+                        min="1">
+                    <button onclick="StakingEngine.setMaxDelegateAmount()"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-primary hover:text-primary-hover transition-colors">
+                        MAX
+                    </button>
+                </div>
+                <div class="flex items-center justify-between mt-2 text-xs">
+                    <span class="text-text-muted">Available: <span id="modalAvailable"
+                            class="text-white font-mono">0</span> AXN</span>
+                    <span class="text-text-muted">Min: 1 AXN</span>
+                </div>
+            </div>
+
+            <!-- Expected Rewards -->
+            <div class="bg-primary/5 border border-primary/20 rounded-lg p-4 mb-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="text-xs text-text-muted mb-1">Est. Annual Rewards</div>
+                        <div class="text-lg font-bold text-primary" id="expectedRewards">0 AXN</div>
+                    </div>
+                    <img src="assets/images/icons/savings.png" alt="Savings" class="size-8 object-contain" />
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex gap-3">
+                <button onclick="StakingEngine.closeDelegateModal()"
+                    class="flex-1 bg-surface-dark-lighter hover:bg-border-dark text-white font-bold py-3 px-4 rounded-lg transition-all">
+                    Cancel
+                </button>
+                <button onclick="StakingEngine.confirmDelegate()"
+                    class="flex-1 bg-primary hover:bg-primary-hover text-background-dark font-bold py-3 px-4 rounded-lg transition-all hover:scale-105 hover:shadow-lg hover:shadow-primary/50">
+                    Delegate
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Toast -->
+    <div id="successToast" class="fixed top-20 right-4 z-50 hidden">
+        <div class="bg-emerald-500 text-white px-6 py-4 rounded-lg shadow-2xl flex items-center gap-3 animate-slide-in">
+            <span class="material-symbols-outlined text-2xl">check_circle</span>
+            <div>
+                <div class="font-bold">Success!</div>
+                <div class="text-sm opacity-90" id="toastMessage">Delegation successful</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-auto border-t border-border-dark bg-background-dark py-10 px-6">
+        <div class="mx-auto max-w-[1280px] flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="flex flex-col gap-2 items-center md:items-start">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg font-black text-white">AXON<span class="text-primary">L1</span></span>
+                    <span class="text-xs text-text-muted">© 2024 Axon Foundation</span>
+                </div>
+                <p class="text-xs text-text-muted max-w-sm text-center md:text-left">
+                    Stake your AXN tokens and earn rewards by securing the network.
+                </p>
+            </div>
+            <div class="flex gap-6">
+                <a class="text-text-muted hover:text-white transition-colors" href="docs.html">Documentation</a>
+                <a class="text-text-muted hover:text-white transition-colors" href="https://github.com/axonl1agent"
+                    target="_blank">GitHub</a>
+                <a class="text-text-muted hover:text-white transition-colors" href="https://x.com/axonl1chain"
+                    target="_blank">X (Twitter)</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Live Updates CSS -->
+    <link rel="stylesheet" href="live-updates.css">
+
+    <!-- Dummy Engine Scripts -->
+    <script src="dummy-state-manager.js"></script>
+    <script src="testnet-dummy-engine.js"></script>
+
+    <!-- Staking Dummy Data & Logic -->
+    <script src="staking-dummy.js"></script>
+</body>
+
+</html>

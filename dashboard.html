@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Dashboard - AxonL1</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Theme Configuration -->
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#c7ff2e",
+                        "primary-hover": "#d4ff5e",
+                        "background-light": "#f8f8f5",
+                        "background-dark": "#0a0c05",
+                        "surface-dark": "#161a0d",
+                        "surface-dark-lighter": "#212912",
+                        "border-dark": "#2d3617",
+                        "text-secondary": "#a1a1aa",
+                        "text-muted": "#bdce8d",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"],
+                        "mono": ["monospace"]
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Animated gradient background */
+        .gradient-bg {
+            background: linear-gradient(135deg,
+                    rgba(199, 255, 46, 0.05) 0%,
+                    rgba(34, 197, 94, 0.05) 100%);
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+
+            0%,
+            100% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        /* Stat card glow effect */
+        .stat-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg,
+                    transparent,
+                    rgba(199, 255, 46, 0.1),
+                    transparent);
+            transition: left 0.5s;
+        }
+
+        .stat-card:hover::before {
+            left: 100%;
+        }
+
+        /* Number counter animation */
+        @keyframes countUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .counter {
+            animation: countUp 0.6s ease-out;
+        }
+
+        /* Pulse effect */
+        @keyframes pulse-glow {
+
+            0%,
+            100% {
+                box-shadow: 0 0 20px rgba(199, 255, 46, 0.3);
+            }
+
+            50% {
+                box-shadow: 0 0 40px rgba(199, 255, 46, 0.6);
+            }
+        }
+
+        .pulse-glow {
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+
+        /* Chart container styling */
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        /* Loading spinner */
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .spinner {
+            animation: spin 1s linear infinite;
+        }
+    </style>
+</head>
+
+<body class="bg-background-dark text-white min-h-screen">
+    <!-- Header -->
+    <header class="sticky top-0 z-50 w-full border-b border-border-dark bg-background-dark/80 backdrop-blur-md">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex h-16 items-center justify-between">
+                <!-- Logo -->
+                <a href="index.html" class="flex items-center gap-3">
+                    <img src="assets/images/logo-sm.png" alt="AxonL1" class="size-8 object-contain" />
+                    <h2 class="text-white text-xl font-bold tracking-tight">AxonL1</h2>
+                </a>
+                <!-- Desktop Nav -->
+                <nav class="hidden md:flex items-center gap-8">
+                    <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                        href="index.html">Home</a>
+                    <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                        href="explorer.html">Explorer</a>
+                    <a class="text-primary text-sm font-medium transition-colors" href="dashboard.html">Dashboard</a>
+                    <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                        href="agents.html">Agents</a>
+                    <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                        href="staking.html">Staking</a>
+                    <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                        href="dex.html">Swap</a>
+                    <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                        href="faucet.html">Faucet</a>
+                    <a class="text-gray-300 hover:text-primary text-sm font-medium transition-colors"
+                        href="docs.html">Docs</a>
+                </nav>
+                <!-- CTA -->
+                <div class="flex items-center gap-3">
+                    <button id="dummyModeToggle"
+                        class="dummy-toggle-btn hidden sm:flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-bold uppercase tracking-wide transition-all">
+                        <span class="material-symbols-outlined text-[16px]">science</span>
+                        <span>Dummy</span>
+                    </button>
+                    <button id="connectWalletBtn"
+                        class="bg-primary hover:bg-primary-hover text-background-dark text-sm font-bold px-5 py-2.5 rounded-lg transition-colors flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+                        <span id="walletBtnText">Connect Wallet</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Dummy Mode Banner -->
+    <div id="dummyModeBanner" class="dummy-mode-banner" style="display: none;">
+        Testnet Dummy Mode Active - Simulated Data for Testing
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-grow w-full gradient-bg">
+        <!-- Hero Stats -->
+        <section class="py-8">
+            <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="mb-6">
+                    <h1 class="text-3xl md:text-4xl font-black tracking-tight text-white mb-2">
+                        Dashboard Overview
+                    </h1>
+                    <p class="text-gray-400">Real-time network statistics and portfolio analytics</p>
+                </div>
+
+                <!-- Top Stats Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <!-- Total Value Locked -->
+                    <div
+                        class="stat-card bg-gradient-to-br from-surface-dark to-surface-dark-lighter border border-border-dark rounded-2xl p-6 hover:border-primary/30 transition-all">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-sm font-medium text-text-muted uppercase">Total Value Locked</span>
+                            <div class="p-2 rounded-lg bg-primary/10">
+                                <img src="assets/images/icons/lock.png" alt="TVL" class="w-5 h-5 object-contain" />
+                            </div>
+                        </div>
+                        <div class="counter text-4xl font-black text-white font-mono mb-2" id="tvlCounter">$0</div>
+                        <div class="flex items-center gap-2 text-sm">
+                            <span class="text-emerald-400 flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[16px]">trending_up</span>
+                                +12.5%
+                            </span>
+                            <span class="text-text-muted">24h</span>
+                        </div>
+                    </div>
+
+                    <!-- Network TPS -->
+                    <div
+                        class="stat-card bg-gradient-to-br from-surface-dark to-surface-dark-lighter border border-border-dark rounded-2xl p-6 hover:border-primary/30 transition-all pulse-glow">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-sm font-medium text-text-muted uppercase">Network TPS</span>
+                            <div class="p-2 rounded-lg bg-orange-500/10">
+                                <span class="material-symbols-outlined text-orange-400 text-xl">speed</span>
+                            </div>
+                        </div>
+                        <div class="counter text-4xl font-black text-white font-mono mb-2" id="tpsCounter">0</div>
+                        <div class="flex items-center gap-2 text-sm">
+                            <span class="text-gray-400">Max: 1,200 TPS</span>
+                        </div>
+                    </div>
+
+                    <!-- Active Validators -->
+                    <div
+                        class="stat-card bg-gradient-to-br from-surface-dark to-surface-dark-lighter border border-border-dark rounded-2xl p-6 hover:border-primary/30 transition-all">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-sm font-medium text-text-muted uppercase">Active Validators</span>
+                            <div class="p-2 rounded-lg bg-blue-500/10">
+                                <span class="material-symbols-outlined text-blue-400 text-xl">groups</span>
+                            </div>
+                        </div>
+                        <div class="counter text-4xl font-black text-white font-mono mb-2" id="validatorsCounter">0
+                        </div>
+                        <div class="flex items-center gap-2 text-sm">
+                            <span class="text-text-muted">64 Total</span>
+                        </div>
+                    </div>
+
+                    <!-- 24h Volume -->
+                    <div
+                        class="stat-card bg-gradient-to-br from-surface-dark to-surface-dark-lighter border border-border-dark rounded-2xl p-6 hover:border-primary/30 transition-all">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-sm font-medium text-text-muted uppercase">24h Volume</span>
+                            <div class="p-2 rounded-lg bg-purple-500/10">
+                                <span class="material-symbols-outlined text-purple-400 text-xl">show_chart</span>
+                            </div>
+                        </div>
+                        <div class="counter text-4xl font-black text-white font-mono mb-2" id="volumeCounter">$0</div>
+                        <div class="flex items-center gap-2 text-sm">
+                            <span class="text-emerald-400 flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[16px]">trending_up</span>
+                                +8.2%
+                            </span>
+                            <span class="text-text-muted">vs yesterday</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                    <!-- TPS Chart -->
+                    <div class="bg-surface-dark border border-border-dark rounded-2xl p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-xl font-bold text-white">Network Performance</h3>
+                            <select
+                                class="bg-surface-dark-lighter border border-border-dark rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-primary">
+                                <option>1 Hour</option>
+                                <option>24 Hours</option>
+                                <option>7 Days</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="tpsChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Volume Chart -->
+                    <div class="bg-surface-dark border border-border-dark rounded-2xl p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-xl font-bold text-white">Trading Volume</h3>
+                            <select
+                                class="bg-surface-dark-lighter border border-border-dark rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-primary">
+                                <option>1 Hour</option>
+                                <option>24 Hours</option>
+                                <option>7 Days</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="volumeChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Portfolio & Activity -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Portfolio Overview -->
+                    <div class="lg:col-span-2 bg-surface-dark border border-border-dark rounded-2xl p-6">
+                        <h3 class="text-xl font-bold text-white mb-6">My Portfolio</h3>
+                        <div class="space-y-4" id="portfolioList">
+                            <!-- Portfolio items will be inserted here -->
+                            <div class="text-center py-12 text-text-muted">
+                                <span class="material-symbols-outlined text-6xl mb-4">account_balance_wallet</span>
+                                <p>Connect wallet to view portfolio</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="bg-surface-dark border border-border-dark rounded-2xl p-6">
+                        <h3 class="text-xl font-bold text-white mb-6">Quick Actions</h3>
+                        <div class="space-y-3">
+                            <a href="staking.html"
+                                class="block w-full bg-primary hover:bg-primary-hover text-background-dark font-bold py-3 px-4 rounded-lg transition-all hover:scale-[1.02] flex items-center justify-between">
+                                <span>Stake Tokens</span>
+                                <span class="material-symbols-outlined">arrow_forward</span>
+                            </a>
+                            <a href="dex.html"
+                                class="block w-full bg-surface-dark-lighter hover:bg-border-dark text-white font-bold py-3 px-4 rounded-lg transition-all hover:scale-[1.02] flex items-center justify-between border border-border-dark">
+                                <span>Swap Tokens</span>
+                                <img src="assets/images/icons/swap.png" alt="Swap" class="w-5 h-5 object-contain" />
+                            </a>
+                            <a href="explorer.html"
+                                class="block w-full bg-surface-dark-lighter hover:bg-border-dark text-white font-bold py-3 px-4 rounded-lg transition-all hover:scale-[1.02] flex items-center justify-between border border-border-dark">
+                                <span>Explorer</span>
+                                <img src="assets/images/icons/search.png" alt="Search" class="w-5 h-5 object-contain" />
+                            </a>
+                            <a href="faucet.html"
+                                class="block w-full bg-surface-dark-lighter hover:bg-border-dark text-white font-bold py-3 px-4 rounded-lg transition-all hover:scale-[1.02] flex items-center justify-between border border-border-dark">
+                                <span>Get Testnet Tokens</span>
+                                <img src="assets/images/icons/water_drop.png" alt="Faucet"
+                                    class="w-5 h-5 object-contain" />
+                            </a>
+                        </div>
+
+                        <!-- Network Status -->
+                        <div class="mt-6 pt-6 border-t border-border-dark">
+                            <h4 class="text-sm font-bold text-text-muted uppercase mb-4">Network Status</h4>
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm text-gray-400">Block Height</span>
+                                    <span class="text-sm font-mono text-white" id="blockHeight">1,204,567</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm text-gray-400">Avg Block Time</span>
+                                    <span class="text-sm font-mono text-white">2.1s</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm text-gray-400">Network</span>
+                                    <span class="flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                        <span class="text-sm text-emerald-400 font-medium">Healthy</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Live Updates CSS -->
+    <link rel="stylesheet" href="live-updates.css">
+
+    <!-- Dummy Engine Scripts -->
+    <script src="dummy-state-manager.js"></script>
+    <script src="testnet-dummy-engine.js"></script>
+
+    <!-- Dashboard Logic -->
+    <script src="dashboard-logic.js"></script>
+</body>
+
+</html>
